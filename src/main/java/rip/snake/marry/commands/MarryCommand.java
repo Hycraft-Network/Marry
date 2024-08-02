@@ -72,7 +72,7 @@ public class MarryCommand implements BasicCommand {
             return;
         }
 
-        if (player.getMarriage() != null) {
+        if (player.getMarriageId() != null) {
             Langer.sendMessage(senderPlayer, "marry.already-married", "&cYou are already married.");
             return;
         }
@@ -91,7 +91,7 @@ public class MarryCommand implements BasicCommand {
 
         MarryPlayer targetPlayer = plugin.getPlayers().getPlayer(target.getUniqueId());
         LocalPlayer targetLocalPlayer = plugin.getPlayers().getLocalPlayer(target.getName());
-        if (targetPlayer.getMarriage() != null) {
+        if (targetPlayer.getMarriageId() != null) {
             Langer.sendMessage(senderPlayer, "marry.target-already-married", "&cThe player is already married.");
             return;
         }
@@ -117,13 +117,13 @@ public class MarryCommand implements BasicCommand {
         List<String> suggestions = new ArrayList<>();
         suggestions.add("accept");
 
-        if (player.getMarriage() != null) {
+        if (player.getMarriageId() != null) {
             suggestions.add("set-home");
             suggestions.add("del-home");
             suggestions.add("home");
         }
 
-        if (player.getMarriage() == null) {
+        if (player.getMarriageId() == null) {
             for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
                 if (onlinePlayer.getName().equalsIgnoreCase(senderPlayer.getName())) continue;
                 suggestions.add(onlinePlayer.getName());
