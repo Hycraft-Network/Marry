@@ -24,9 +24,11 @@ public class MarryPlayers {
     private final Map<String, Marriage> marriages = Maps.newConcurrentMap();
 
     public void loadPlayer(UUID uniqueId, String username) {
+        plugin.getLogger().info("Loading player " + username + " (" + uniqueId + ")...");
         MarryPlayer player = plugin.getDatabase().getPlayerDAO().get(uniqueId);
 
         if (player == null) {
+            plugin.getLogger().info("Player not found, creating new player...");
             player = new MarryPlayer();
             player.setUniqueId(uniqueId);
             player.setUsername(username);
@@ -62,13 +64,13 @@ public class MarryPlayers {
         MarryPlayer player = this.players.remove(uniqueId);
         if (player == null) return;
         this.localPlayers.remove(player.getUsername().toLowerCase(Locale.ROOT));
+        this.canUnloadMarriage(player);
     }
 
     private void loadMarriage(MarryPlayer player) {
-        if (player.getMarriage() == null) return;
+        if (player.getMarriageId() == null) return;
 
-        ObjectId marriageId = player.getMarriage().getId();
-        if (marriageId == null) return;
+        ObjectId marriageId = player.getMarriageId();
         Marriage marriage = this.marriages.getOrDefault(marriageId.toHexString(), null);
 
         if (marriage == null) {
@@ -78,14 +80,28 @@ public class MarryPlayers {
 
         if (marriage == null) {
             plugin.getLogger().info("Marriage not found externally, deleting player marriage...");
-            player.setMarriage(null);
+            player.setMarriageId(null);
             this.marriages.remove(marriageId.toHexString());
             this.savePlayer(player.getUniqueId());
             return;
         }
 
-        player.setMarriage(marriage);
+        player.setMarriageId(marriage.getId());
         this.marriages.put(marriageId.toHexString(), marriage);
+    }
+
+    public void canUnloadMarriage(MarryPlayer player) {
+        if (player.getMarriageId() == null) return;
+        ObjectId marriageId = player.getMarriageId();
+        Marriage marriage = this.marriages.get(marriageId.toHexString());
+        if (marriage == null) return;
+
+        UUID otherPlayer = player.getUniqueId().equals(marriage.getPlayer1().getUniqueId()) ? marriage.getPlayer2().getUniqueId() : marriage.getPlayer1().getUniqueId();
+
+        if (Bukkit.getPlayer(otherPlayer) != null) return;
+
+        plugin.getLogger().info("Unloading marriage " + marriageId.toHexString() + "...");
+        this.marriages.remove(marriage.getId().toHexString());
     }
 
     public MarryPlayer getPlayer(UUID uniqueId) {
