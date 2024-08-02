@@ -67,12 +67,13 @@ public class LocalPlayer {
         marriage.setPlayer2(player);
         marriage.setStartDate(new Date());
 
-        this.player.setMarriage(marriage);
-        player.setMarriage(marriage);
-
         // Saving the marriage async and players
         Bukkit.getScheduler().runTaskAsynchronously(Marry.getInstance(), () -> {
-            Marry.getInstance().getDatabase().getMarriageDAO().save(marriage);
+            Marriage updatedMarriage = Marry.getInstance().getDatabase().getMarriageDAO().save(marriage);
+
+            this.player.setMarriageId(updatedMarriage.getId());
+            player.setMarriageId(updatedMarriage.getId());
+
             Marry.getInstance().getPlayers().savePlayer(this.player.getUniqueId());
             Marry.getInstance().getPlayers().savePlayer(player.getUniqueId());
         });
