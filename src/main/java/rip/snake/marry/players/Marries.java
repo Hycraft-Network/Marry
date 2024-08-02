@@ -3,10 +3,12 @@ package rip.snake.marry.players;
 import com.google.common.collect.Maps;
 import lombok.Data;
 import org.bson.types.ObjectId;
+import org.bukkit.entity.Player;
 import rip.snake.marry.Marry;
 import rip.snake.marry.data.Marriage;
 
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -90,4 +92,31 @@ public class Marries {
         return true;
     }
 
+    public void checkUnload(ObjectId id, UUID quitId) {
+        Marriage marriage = this.marriages.get(id);
+        if (marriage == null) return; // Exit if marriage doesn't exist
+
+        UUID playerOneId = marriage.getPlayer_one().getUniqueId();
+        UUID playerTwoId = marriage.getPlayer_two().getUniqueId();
+
+        // Skip if the quitting player is not part of the marriage
+        if (!playerOneId.equals(quitId) && !playerTwoId.equals(quitId)) return;
+
+        // Determine the other player who did not quit
+        UUID otherPlayerId = playerOneId.equals(quitId) ? playerTwoId : playerOneId;
+
+        // Check if the other player is online
+        Player otherPlayer = plugin.getServer().getPlayer(otherPlayerId);
+
+        // If the other player is online, skip saving
+        if (otherPlayer != null) return;
+
+        Marry.getInstance().getLogger().info("Both players are offline, saving marriage and removing from cache");
+        // Both players are offline, save the marriage and remove from cache
+        this.saveMarriage(id, true);
+    }
+
+    public Marriage getMarriage(ObjectId marriageId) {
+        return this.marriages.get(marriageId);
+    }
 }
