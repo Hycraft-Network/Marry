@@ -63,8 +63,8 @@ public class LocalPlayer {
         }
 
         Marriage marriage = new Marriage();
-        marriage.setPlayer1(this.player);
-        marriage.setPlayer2(player);
+        marriage.setPlayer_one(this.player);
+        marriage.setPlayer_two(player);
         marriage.setStartDate(new Date());
 
         // Saving the marriage async and players

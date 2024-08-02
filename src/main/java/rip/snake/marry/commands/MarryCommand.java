@@ -143,7 +143,7 @@ public class MarryCommand implements BasicCommand {
         String slot = args[0];
 
         if (slot.equalsIgnoreCase("set-home")) {
-            if (args.length != 1) {
+            if (args.length != 2) {
                 marriage.addHome("default", player.getLocation());
                 String defaultName = Langer.getMessage("marry.home.default-name", "default");
                 Langer.sendMessage(player, "marry.home.set", "&aYou have been set {0} as your marry home.", defaultName);
@@ -154,15 +154,24 @@ public class MarryCommand implements BasicCommand {
             marriage.addHome(homeName, player.getLocation());
             Langer.sendMessage(player, "marry.home.set", "&aYou have been set {0} as your marry home.", homeName);
         } else if (slot.equalsIgnoreCase("del-home")) {
-            if (args.length != 1) {
+            if (args.length != 2) {
                 marriage.removeHome("default");
                 String defaultName = Langer.getMessage("marry.home.default-name", "default");
                 Langer.sendMessage(player, "marry.home.del", "&aYou have deleted {0} as your marry home.", defaultName);
                 return;
             }
+
+            String homeName = args[1];
+
+            if (marriage.getHome(homeName) == null) {
+                Langer.sendMessage(player, "marry.home.not-found", "&cHome not found.");
+                return;
+            }
+
+            marriage.removeHome(homeName);
             Langer.sendMessage(player, "marry.home.del", "&aYou have deleted {0} as your marry home.", "default");
         } else if (slot.equalsIgnoreCase("home")) {
-            if (args.length != 1) {
+            if (args.length != 2) {
                 Location home = marriage.getHome("default");
                 if (home == null) {
                     Langer.sendMessage(player, "marry.home.not-found", "&cHome not found.");

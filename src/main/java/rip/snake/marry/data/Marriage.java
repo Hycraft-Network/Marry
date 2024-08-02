@@ -21,12 +21,10 @@ public class Marriage {
     private ObjectId id;
 
     @Reference
-    @Property("player_one")
-    private MarryPlayer player1;
+    private MarryPlayer player_one;
 
     @Reference
-    @Property("player_two")
-    private MarryPlayer player2;
+    private MarryPlayer player_two;
 
     @Property("home_names")
     private Map<String, String> homeNames = Maps.newHashMap();

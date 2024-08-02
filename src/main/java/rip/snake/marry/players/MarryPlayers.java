@@ -96,7 +96,7 @@ public class MarryPlayers {
         Marriage marriage = this.marriages.get(marriageId.toHexString());
         if (marriage == null) return;
 
-        UUID otherPlayer = player.getUniqueId().equals(marriage.getPlayer1().getUniqueId()) ? marriage.getPlayer2().getUniqueId() : marriage.getPlayer1().getUniqueId();
+        UUID otherPlayer = player.getUniqueId().equals(marriage.getPlayer_one().getUniqueId()) ? marriage.getPlayer_two().getUniqueId() : marriage.getPlayer_one().getUniqueId();
 
         if (Bukkit.getPlayer(otherPlayer) != null) return;
 
