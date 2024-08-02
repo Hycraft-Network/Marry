@@ -44,6 +44,8 @@ public class MarryCommand implements BasicCommand {
         String slot = args[0];
 
         if (slot.equalsIgnoreCase("set-home")) {
+
+
             Langer.sendMessage(senderPlayer, "marry.home.set", "&aYou have set your marry home.");
             return;
         } else if (slot.equalsIgnoreCase("del-home")) {
