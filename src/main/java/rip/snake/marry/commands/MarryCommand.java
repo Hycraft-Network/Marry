@@ -20,6 +20,8 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
+import static rip.snake.marry.utils.StringUtils.cf;
+
 @SuppressWarnings("UnstableApiUsage")
 public class MarryCommand implements BasicCommand {
 
@@ -194,6 +196,20 @@ public class MarryCommand implements BasicCommand {
 
             player.teleportAsync(home);
             Langer.sendMessage(player, "marry.home.teleporting", "&aYou have been teleported to {0}.", homeName);
+        } else if (slot.equalsIgnoreCase("info")) {
+            boolean areEquals = marriage.getId().toString().equals(marryPlayer.getMarriageId().toHexString());
+            String areEqualsColor = areEquals ? "<green>" : "<red>";
+
+            player.sendMessage(cf("Marriage Info for " + marriage.getId().toString() + " (HEX: " + areEqualsColor + marriage.getId().toHexString() + "<reset>)"));
+            player.sendMessage("Player 1: " + marriage.getPlayer_one().getUsername());
+            player.sendMessage("Player 2: " + marriage.getPlayer_two().getUsername());
+            player.sendMessage("Start Date: " + marriage.getStartDate());
+            player.sendMessage("Homes:");
+            for (String homeName : marriage.getHomeNames().keySet()) {
+                Location home = marriage.getHome(homeName);
+                player.sendMessage("  - " + homeName + ": " + home);
+            }
+
         }
     }
 
