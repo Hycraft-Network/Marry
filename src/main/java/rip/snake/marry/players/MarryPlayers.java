@@ -3,6 +3,8 @@ package rip.snake.marry.players;
 import com.google.common.collect.Maps;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
+import org.bson.types.ObjectId;
+import org.bukkit.Bukkit;
 import rip.snake.marry.Marry;
 import rip.snake.marry.data.Marriage;
 import rip.snake.marry.data.MarryPlayer;
@@ -31,6 +33,7 @@ public class MarryPlayers {
             plugin.getDatabase().getPlayerDAO().save(player);
         }
 
+        this.loadMarriage(player);
         this.players.put(uniqueId, player);
     }
 
@@ -40,9 +43,51 @@ public class MarryPlayers {
         plugin.getDatabase().getPlayerDAO().save(player);
     }
 
+    public void saveAsyncPlayer(UUID uniqueId, boolean remove) {
+        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+            if (remove) {
+                this.savePlayerAndRemove(uniqueId);
+            } else {
+                this.savePlayer(uniqueId);
+            }
+        });
+    }
+
     public void savePlayerAndRemove(UUID uniqueId) {
         this.savePlayer(uniqueId);
         this.players.remove(uniqueId);
+    }
+
+    private void loadMarriage(MarryPlayer player) {
+        if (player.getMarriage() == null) return;
+
+        ObjectId marriageId = player.getMarriage().getId();
+        if (marriageId == null) return;
+        Marriage marriage = this.marriages.getOrDefault(marriageId.toHexString(), null);
+
+        if (marriage == null) {
+            plugin.getLogger().info("Marriage not found locally, searching for " + marriageId.toHexString() + " externally...");
+            marriage = plugin.getDatabase().getMarriageDAO().get(marriageId);
+        }
+
+        if (marriage == null) {
+            plugin.getLogger().info("Marriage not found externally, deleting player marriage...");
+            player.setMarriage(null);
+            this.marriages.remove(marriageId.toHexString());
+            this.savePlayer(player.getUniqueId());
+            return;
+        }
+
+        player.setMarriage(marriage);
+        this.marriages.put(marriageId.toHexString(), marriage);
+    }
+
+    public MarryPlayer getPlayer(UUID uniqueId) {
+        return this.players.get(uniqueId);
+    }
+
+    public Marriage getMarriage(String marriageId) {
+        return this.marriages.get(marriageId);
     }
 
 }

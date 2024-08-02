@@ -4,6 +4,8 @@ import lombok.Getter;
 import org.bukkit.plugin.java.JavaPlugin;
 import rip.snake.marry.commands.MarryCommand;
 import rip.snake.marry.database.Database;
+import rip.snake.marry.listeners.player.PlayerListener;
+import rip.snake.marry.players.MarryPlayers;
 
 @Getter
 public final class Marry extends JavaPlugin {
@@ -11,6 +13,7 @@ public final class Marry extends JavaPlugin {
     @Getter
     private static Marry instance;
     private final Database database = new Database(this);
+    private final MarryPlayers players = new MarryPlayers(this);
 
     public Marry() {
         instance = this;
@@ -18,6 +21,8 @@ public final class Marry extends JavaPlugin {
 
     @Override
     public void onEnable() {
+
+        new PlayerListener(this);
         new MarryCommand();
 
         this.saveDefaultConfig();

@@ -16,10 +16,10 @@ public class Marriage {
     @Id
     private ObjectId id;
 
-    @Reference(idOnly = true)
+    @Reference
     private MarryPlayer player1;
 
-    @Reference(idOnly = true)
+    @Reference
     private MarryPlayer player2;
 
     private Date startDate;

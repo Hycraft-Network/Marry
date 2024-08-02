@@ -13,6 +13,8 @@ import dev.morphia.mapping.MapperOptions;
 import lombok.Getter;
 import org.bson.UuidRepresentation;
 import rip.snake.marry.Marry;
+import rip.snake.marry.data.Marriage;
+import rip.snake.marry.data.MarryPlayer;
 import rip.snake.marry.database.impl.MarriageDAO;
 import rip.snake.marry.database.impl.MarryPlayerDAO;
 
@@ -34,7 +36,7 @@ public class Database {
 
     public void register() {
         String mongoUrl = this.plugin.getConfig().getString("mongo-url", "mongodb://localhost:27017");
-        this.connect(mongoUrl, MarriageDAO.class);
+        this.connect(mongoUrl, Marriage.class, MarryPlayer.class);
 
         if (this.datastore == null) {
             plugin.getLogger().severe("Failed to connect to database! Please check your config.yml!");

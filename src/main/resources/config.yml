@@ -1,4 +1,4 @@
-mongo-url: mongodb://admin:123456789@localhost:27017
+mongo-url: mongodb://admin:123456789@localhost:27017/
 
 genres:
   none: "N/A"

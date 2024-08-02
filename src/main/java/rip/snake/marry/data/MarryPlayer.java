@@ -21,6 +21,6 @@ public class MarryPlayer {
     @Reference(idOnly = true, ignoreMissing = true)
     private Marriage marriage;
 
-    private String genre;
+    private String genre = "none";
 
 }

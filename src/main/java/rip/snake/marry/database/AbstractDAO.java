@@ -4,6 +4,7 @@ import dev.morphia.Datastore;
 import dev.morphia.query.Query;
 import dev.morphia.query.filters.Filters;
 import lombok.Getter;
+import org.bson.types.ObjectId;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -30,6 +31,10 @@ public abstract class AbstractDAO<T> {
 
     //Returns a T type object based on the id being equal to a string
     public T get(@NotNull String id) {
+        return datastore.find(getEntityClass()).filter(Filters.eq("_id", id)).first();
+    }
+
+    public T get(@NotNull ObjectId id) {
         return datastore.find(getEntityClass()).filter(Filters.eq("_id", id)).first();
     }
 
