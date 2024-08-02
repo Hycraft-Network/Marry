@@ -29,6 +29,7 @@ dependencies {
 
     implementation("dev.morphia.morphia:morphia-core:2.3.7")
     implementation("org.mongodb:mongodb-driver-sync:4.10.2")
+    implementation("net.jodah:expiringmap:0.5.11")
 
     compileOnly 'org.projectlombok:lombok:1.18.34'
     annotationProcessor 'org.projectlombok:lombok:1.18.34'
@@ -40,6 +41,7 @@ dependencies {
 shadowJar {
     relocate 'org.mongodb', 'rip.snake.blast.libs.mongodb'
     relocate 'dev.morphia', 'rip.snake.blast.libs.morphia'
+    relocate 'net.jodah', 'rip.snake.blast.libs.expiringmap'
 
     archiveClassifier.set("")
     archiveBaseName.set("${project.name}")
