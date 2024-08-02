@@ -9,6 +9,7 @@ import rip.snake.marry.Marry;
 import rip.snake.marry.data.Marriage;
 import rip.snake.marry.data.MarryPlayer;
 
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
@@ -17,6 +18,8 @@ import java.util.UUID;
 public class MarryPlayers {
 
     private final Marry plugin;
+
+    private final Map<String, LocalPlayer> localPlayers = Maps.newConcurrentMap();
     private final Map<UUID, MarryPlayer> players = Maps.newConcurrentMap();
     private final Map<String, Marriage> marriages = Maps.newConcurrentMap();
 
@@ -35,6 +38,7 @@ public class MarryPlayers {
 
         this.loadMarriage(player);
         this.players.put(uniqueId, player);
+        this.localPlayers.put(player.getUsername().toLowerCase(Locale.ROOT), new LocalPlayer(player));
     }
 
     public void savePlayer(UUID uniqueId) {
@@ -55,7 +59,9 @@ public class MarryPlayers {
 
     public void savePlayerAndRemove(UUID uniqueId) {
         this.savePlayer(uniqueId);
-        this.players.remove(uniqueId);
+        MarryPlayer player = this.players.remove(uniqueId);
+        if (player == null) return;
+        this.localPlayers.remove(player.getUsername().toLowerCase(Locale.ROOT));
     }
 
     private void loadMarriage(MarryPlayer player) {
@@ -90,4 +96,7 @@ public class MarryPlayers {
         return this.marriages.get(marriageId);
     }
 
+    public LocalPlayer getLocalPlayer(String name) {
+        return this.localPlayers.get(name.toLowerCase(Locale.ROOT));
+    }
 }
