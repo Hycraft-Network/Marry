@@ -11,6 +11,7 @@ import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
 import rip.snake.marry.Marry;
 import rip.snake.marry.data.MarryPlayer;
+import rip.snake.marry.players.LocalPlayer;
 import rip.snake.marry.utils.Langer;
 
 import java.util.ArrayList;
@@ -38,6 +39,7 @@ public class MarryCommand implements BasicCommand {
             return;
         }
         MarryPlayer player = plugin.getPlayers().getPlayer(senderPlayer.getUniqueId());
+        LocalPlayer localPlayer = plugin.getPlayers().getLocalPlayer(senderPlayer.getName());
 
         String slot = args[0];
 
@@ -48,7 +50,25 @@ public class MarryCommand implements BasicCommand {
             Langer.sendMessage(senderPlayer, "marry.home.del", "&aYou have deleted your marry home.");
             return;
         } else if (slot.equalsIgnoreCase("home")) {
-            Langer.sendMessage(senderPlayer, "marry.home.list", "&aTeleporting to your marry home...");
+            Langer.sendMessage(senderPlayer, "marry.home.teleporting", "&aTeleporting to your marry home...");
+            return;
+        } else if (slot.equalsIgnoreCase("accept")) {
+            if (args.length != 2) {
+                Langer.sendMessage(senderPlayer, "marry.accept-help", "&c/marry accept <player>");
+                return;
+            }
+            String targetName = args[1];
+
+            localPlayer.acceptRequest(targetName);
+            return;
+        } else if (slot.equalsIgnoreCase("deny")) {
+            if (args.length != 2) {
+                Langer.sendMessage(senderPlayer, "marry.deny-help", "&c/marry deny <player>");
+                return;
+            }
+            String targetName = args[1];
+
+            localPlayer.denyRequest(targetName);
             return;
         }
 
@@ -70,22 +90,32 @@ public class MarryCommand implements BasicCommand {
         }
 
         MarryPlayer targetPlayer = plugin.getPlayers().getPlayer(target.getUniqueId());
+        LocalPlayer targetLocalPlayer = plugin.getPlayers().getLocalPlayer(target.getName());
         if (targetPlayer.getMarriage() != null) {
             Langer.sendMessage(senderPlayer, "marry.target-already-married", "&cThe player is already married.");
             return;
         }
 
-        Langer.sendMessage(senderPlayer, "marry.marrying", "&aMarrying {0}...", target.getName());
+        Langer.sendMessage(senderPlayer, "marry.marry-request", "&aYou have sent a marry request to {0}.", target.getName());
+        targetLocalPlayer.addRequest(player);
     }
 
     @Override
     public @NotNull Collection<String> suggest(@NotNull CommandSourceStack commandSourceStack, @NotNull String[] args) {
-        if (args.length > 0) return List.of();
+        if (args.length > 1) return List.of();
         CommandSender sender = commandSourceStack.getSender();
         if (!(sender instanceof Player senderPlayer)) return List.of();
         MarryPlayer player = plugin.getPlayers().getPlayer(senderPlayer.getUniqueId());
+        LocalPlayer localPlayer = plugin.getPlayers().getLocalPlayer(senderPlayer.getName());
+
+        if (args.length == 1) {
+            if (localPlayer == null) return List.of();
+            if (localPlayer.getMarriageRequests().isEmpty()) return List.of();
+            return localPlayer.getMarriageRequests().keySet();
+        }
 
         List<String> suggestions = new ArrayList<>();
+        suggestions.add("accept");
 
         if (player.getMarriage() != null) {
             suggestions.add("set-home");
