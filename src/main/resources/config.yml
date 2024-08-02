@@ -9,6 +9,7 @@ genres:
 
 
 messages:
+
   marry:
     no-request-found: "&cNo tienes una solicitud de casamiento de {0}."
     accept-help: "&c/marry accept <jugador>"
@@ -20,9 +21,10 @@ messages:
     marry-request: "&aHas enviado una solicitud de casamiento a {0}."
     player-request-expired: "&c{0} no respondió a tu solicitud."
     home:
-      set: "&aHas establecido tu casa de casamiento."
-      del: "&aHas eliminado tu casa de casamiento."
-      teleporting: "&aTeleportando a tu casa de casamiento..."
+      default-set: "por defecto"
+      set: "&aEstableciste la localidad {0} para tu matrimonio."
+      del: "&cHas eliminado la localidad {0} de tu matrimonio."
+      teleporting: "&aFuiste teletransportado a la localidad {0} de tu matrimonio."
     already-married: "&cYa casaste con alguien."
     target-already-married: "&cEl jugador ya esta casado."
     marrying: "&aCasando con {0}..."
