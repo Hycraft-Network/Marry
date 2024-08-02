@@ -24,7 +24,7 @@ public class MarryPlayers {
      * @param uniqueId The unique id of the player
      * @param username The username of the player
      */
-    public void loadPlayer(UUID uniqueId, String username) {
+    public MarryPlayer loadPlayer(UUID uniqueId, String username) {
         MarryPlayer marryPlayer = plugin.getDatabase().getPlayerDAO().get(uniqueId);
 
         if (marryPlayer == null) {
@@ -42,6 +42,7 @@ public class MarryPlayers {
         }
 
         this.players.put(uniqueId, marryPlayer);
+        return marryPlayer;
     }
 
     /**
@@ -85,4 +86,7 @@ public class MarryPlayers {
         return true;
     }
 
+    public MarryPlayer getPlayer(UUID uniqueId) {
+        return this.players.get(uniqueId);
+    }
 }
