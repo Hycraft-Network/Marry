@@ -1,0 +1,4 @@
+name: Marry
+version: '1.0.0-BETA'
+main: rip.snake.marry.Marry
+api-version: '1.21'
