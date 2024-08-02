@@ -3,6 +3,7 @@ package rip.snake.marry.data;
 import dev.morphia.annotations.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.bson.types.ObjectId;
 
 import java.util.UUID;
 
@@ -18,8 +19,8 @@ public class MarryPlayer {
     @Indexed
     private String username;
 
-    @Reference(idOnly = true, ignoreMissing = true)
-    private Marriage marriage;
+    @Property("marriage_id")
+    private ObjectId marriageId;
 
     private String genre = "none";
 
