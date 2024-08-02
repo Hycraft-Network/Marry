@@ -6,6 +6,8 @@ import rip.snake.marry.commands.MarryAdminCommand;
 import rip.snake.marry.commands.MarryCommand;
 import rip.snake.marry.database.Database;
 import rip.snake.marry.listeners.player.PlayerListener;
+import rip.snake.marry.players.LocalPlayers;
+import rip.snake.marry.players.Marries;
 import rip.snake.marry.players.MarryPlayers;
 
 @Getter
@@ -13,8 +15,12 @@ public final class Marry extends JavaPlugin {
 
     @Getter
     private static Marry instance;
+
     private final Database database = new Database(this);
+
+    private final Marries marriages = new Marries(this);
     private final MarryPlayers players = new MarryPlayers(this);
+    private final LocalPlayers localPlayers = new LocalPlayers();
 
     public Marry() {
         instance = this;
@@ -35,4 +41,5 @@ public final class Marry extends JavaPlugin {
     public void onDisable() {
         this.database.unregister();
     }
+
 }
