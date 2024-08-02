@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.Setter;
 import org.bson.types.ObjectId;
 import org.bukkit.Location;
+import rip.snake.marry.Marry;
 import rip.snake.marry.utils.StringUtils;
 
 import java.util.Date;
@@ -34,10 +35,12 @@ public class Marriage {
 
     public void addHome(String name, Location location) {
         this.homeNames.put(name, StringUtils.locationToString(location));
+        Marry.getInstance().getMarriages().saveAsyncMarriage(this.id, false);
     }
 
     public void removeHome(String name) {
         this.homeNames.remove(name);
+        Marry.getInstance().getMarriages().saveAsyncMarriage(this.id, false);
     }
 
     public Location getHome(String name) {
