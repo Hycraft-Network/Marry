@@ -1,13 +1,15 @@
 package rip.snake.marry.data;
 
-import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import dev.morphia.annotations.*;
 import lombok.Getter;
 import lombok.Setter;
 import org.bson.types.ObjectId;
+import org.bukkit.Location;
+import rip.snake.marry.utils.StringUtils;
 
 import java.util.Date;
-import java.util.List;
+import java.util.Map;
 
 @Entity(value = "marriages", useDiscriminator = false)
 @Setter
@@ -27,9 +29,22 @@ public class Marriage {
     private MarryPlayer player2;
 
     @Property("home_names")
-    private List<String> homeNames = Lists.newArrayList();
+    private Map<String, String> homeNames = Maps.newHashMap();
 
     @Property("start_date")
     private Date startDate;
 
+    public void addHome(String name, Location location) {
+        this.homeNames.put(name, StringUtils.locationToString(location));
+    }
+
+    public void removeHome(String name) {
+        this.homeNames.remove(name);
+    }
+
+    public Location getHome(String name) {
+        String location = this.homeNames.get(name);
+        if (location == null) return null;
+        return StringUtils.stringToLocation(location);
+    }
 }
