@@ -43,7 +43,7 @@ public class MarryCommand implements BasicCommand {
             return;
         }
         MarryPlayer player = plugin.getPlayers().getPlayer(senderPlayer.getUniqueId());
-        LocalPlayer localPlayer = plugin.getPlayers().getLocalPlayer(senderPlayer.getName());
+        LocalPlayer localPlayer = plugin.getLocalPlayers().getLocalPlayer(senderPlayer.getName());
 
         String slot = args[0];
 
@@ -85,7 +85,8 @@ public class MarryCommand implements BasicCommand {
         }
 
         MarryPlayer targetPlayer = plugin.getPlayers().getPlayer(target.getUniqueId());
-        LocalPlayer targetLocalPlayer = plugin.getPlayers().getLocalPlayer(target.getName());
+        LocalPlayer targetLocalPlayer = plugin.getLocalPlayers().getLocalPlayer(target.getName());
+
         if (targetPlayer.getMarriageId() != null) {
             Langer.sendMessage(senderPlayer, "marry.target-already-married", "&cThe player is already married.");
             return;
@@ -101,7 +102,7 @@ public class MarryCommand implements BasicCommand {
         CommandSender sender = commandSourceStack.getSender();
         if (!(sender instanceof Player senderPlayer)) return List.of();
         MarryPlayer player = plugin.getPlayers().getPlayer(senderPlayer.getUniqueId());
-        LocalPlayer localPlayer = plugin.getPlayers().getLocalPlayer(senderPlayer.getName());
+        LocalPlayer localPlayer = plugin.getLocalPlayers().getLocalPlayer(senderPlayer.getName());
 
         if (args.length == 1) {
             if (localPlayer == null) return List.of();
@@ -135,7 +136,7 @@ public class MarryCommand implements BasicCommand {
         }
 
         MarryPlayer marryPlayer = plugin.getPlayers().getPlayer(player.getUniqueId());
-        Marriage marriage = plugin.getPlayers().getMarriage(marryPlayer.getMarriageId());
+        Marriage marriage = plugin.getMarriages().getMarriage(marryPlayer.getMarriageId());
 
         if (marriage == null) {
             Langer.sendMessage(player, "marry.marriage-not-found", "&cMarriage not found.");
