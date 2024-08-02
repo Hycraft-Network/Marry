@@ -5,11 +5,13 @@ import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.plugin.lifecycle.event.LifecycleEventManager;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
 import rip.snake.marry.Marry;
+import rip.snake.marry.data.Marriage;
 import rip.snake.marry.data.MarryPlayer;
 import rip.snake.marry.players.LocalPlayer;
 import rip.snake.marry.utils.Langer;
@@ -43,18 +45,12 @@ public class MarryCommand implements BasicCommand {
 
         String slot = args[0];
 
-        if (slot.equalsIgnoreCase("set-home")) {
+        if (player.getMarriageId() != null) {
+            handleMarriedCommands(senderPlayer, args);
+            return;
+        }
 
-
-            Langer.sendMessage(senderPlayer, "marry.home.set", "&aYou have set your marry home.");
-            return;
-        } else if (slot.equalsIgnoreCase("del-home")) {
-            Langer.sendMessage(senderPlayer, "marry.home.del", "&aYou have deleted your marry home.");
-            return;
-        } else if (slot.equalsIgnoreCase("home")) {
-            Langer.sendMessage(senderPlayer, "marry.home.teleporting", "&aTeleporting to your marry home...");
-            return;
-        } else if (slot.equalsIgnoreCase("accept")) {
+        if (slot.equalsIgnoreCase("accept")) {
             if (args.length != 2) {
                 Langer.sendMessage(senderPlayer, "marry.accept-help", "&c/marry accept <player>");
                 return;
@@ -71,11 +67,6 @@ public class MarryCommand implements BasicCommand {
             String targetName = args[1];
 
             localPlayer.denyRequest(targetName);
-            return;
-        }
-
-        if (player.getMarriageId() != null) {
-            Langer.sendMessage(senderPlayer, "marry.already-married", "&cYou are already married.");
             return;
         }
 
@@ -134,4 +125,67 @@ public class MarryCommand implements BasicCommand {
 
         return suggestions;
     }
+
+    private void handleMarriedCommands(Player player, String[] args) {
+        if (args.length == 0) {
+            Langer.sendMessage(player, "marry.married-help", "&c/marry <set-home|del-home|home>");
+            return;
+        }
+
+        MarryPlayer marryPlayer = plugin.getPlayers().getPlayer(player.getUniqueId());
+        Marriage marriage = plugin.getPlayers().getMarriage(marryPlayer.getMarriageId().toHexString());
+
+        if (marriage == null) {
+            Langer.sendMessage(player, "marry.marriage-not-found", "&cMarriage not found.");
+            return;
+        }
+
+        String slot = args[0];
+
+        if (slot.equalsIgnoreCase("set-home")) {
+            if (args.length != 1) {
+                marriage.addHome("default", player.getLocation());
+                String defaultName = Langer.getMessage("marry.home.default-name", "default");
+                Langer.sendMessage(player, "marry.home.set", "&aYou have been set {0} as your marry home.", defaultName);
+                return;
+            }
+
+            String homeName = args[1];
+            marriage.addHome(homeName, player.getLocation());
+            Langer.sendMessage(player, "marry.home.set", "&aYou have been set {0} as your marry home.", homeName);
+        } else if (slot.equalsIgnoreCase("del-home")) {
+            if (args.length != 1) {
+                marriage.removeHome("default");
+                String defaultName = Langer.getMessage("marry.home.default-name", "default");
+                Langer.sendMessage(player, "marry.home.del", "&aYou have deleted {0} as your marry home.", defaultName);
+                return;
+            }
+            Langer.sendMessage(player, "marry.home.del", "&aYou have deleted {0} as your marry home.", "default");
+        } else if (slot.equalsIgnoreCase("home")) {
+            if (args.length != 1) {
+                Location home = marriage.getHome("default");
+                if (home == null) {
+                    Langer.sendMessage(player, "marry.home.not-found", "&cHome not found.");
+                    return;
+                }
+
+                String defaultName = Langer.getMessage("marry.home.default-name", "default");
+                Langer.sendMessage(player, "marry.home.teleporting", "&aYou have been teleported to {0}.", defaultName);
+                player.teleportAsync(home);
+                return;
+            }
+
+            String homeName = args[1];
+            Location home = marriage.getHome(homeName);
+
+            if (home == null) {
+                Langer.sendMessage(player, "marry.home.not-found", "&cHome not found.");
+                return;
+            }
+
+            player.teleportAsync(home);
+            Langer.sendMessage(player, "marry.home.teleporting", "&aYou have been teleported to {0}.", homeName);
+        }
+    }
+
 }
