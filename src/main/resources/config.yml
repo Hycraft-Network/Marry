@@ -1,4 +1,4 @@
-mongo-url: mongodb://admin:123456789@localhost:27017/
+mongo-url: mongodb://admin:123456789@localhost:27017
 
 genres:
   none: "N/A"
@@ -6,3 +6,24 @@ genres:
   female: "Female"
   binocular: "Binocular"
   helicopter: "Helicopter"
+
+
+messages:
+  marry:
+    no-request-found: "&cNo tienes una solicitud de casamiento de {0}."
+    accept-help: "&c/marry accept <jugador>"
+    deny-help: "&c/marry deny <jugador>"
+    accepted: "&aHas aceptado la solicitud de casamiento de {0}."
+    denied: "&cHas denegado la solicitud de casamiento de {0}."
+    request-denied: "&cLa solicitud de casamiento de {0} ha sido denegada."
+    receive-marry-request: "&a{0} te ha enviado una solicitud de casamiento. <click:run_command:'/marry accept {1}'><green>Click para aceptar</click> <click:run_command:'/marry deny {1}'><red>Click para denegar</click>"
+    marry-request: "&aHas enviado una solicitud de casamiento a {0}."
+    player-request-expired: "&c{0} no respondió a tu solicitud."
+    home:
+      set: "&aHas establecido tu casa de casamiento."
+      del: "&aHas eliminado tu casa de casamiento."
+      teleporting: "&aTeleportando a tu casa de casamiento..."
+    already-married: "&cYa casaste con alguien."
+    target-already-married: "&cEl jugador ya esta casado."
+    marrying: "&aCasando con {0}..."
+    help: "&a/marry <jugador>"
