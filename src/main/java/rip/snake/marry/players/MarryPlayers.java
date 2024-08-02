@@ -21,7 +21,7 @@ public class MarryPlayers {
 
     private final Map<String, LocalPlayer> localPlayers = Maps.newConcurrentMap();
     private final Map<UUID, MarryPlayer> players = Maps.newConcurrentMap();
-    private final Map<String, Marriage> marriages = Maps.newConcurrentMap();
+    private final Map<ObjectId, Marriage> marriages = Maps.newConcurrentMap();
 
     public void loadPlayer(UUID uniqueId, String username) {
         plugin.getLogger().info("Loading player " + username + " (" + uniqueId + ")...");
@@ -81,19 +81,19 @@ public class MarryPlayers {
         if (marriage == null) {
             plugin.getLogger().info("Marriage not found externally, deleting player marriage...");
             player.setMarriageId(null);
-            this.marriages.remove(marriageId.toHexString());
+            this.marriages.remove(marriageId);
             this.savePlayer(player.getUniqueId());
             return;
         }
 
         player.setMarriageId(marriage.getId());
-        this.marriages.put(marriageId.toHexString(), marriage);
+        this.marriages.put(marriage.getId(), marriage);
     }
 
     public void canUnloadMarriage(MarryPlayer player) {
         if (player.getMarriageId() == null) return;
         ObjectId marriageId = player.getMarriageId();
-        Marriage marriage = this.marriages.get(marriageId.toHexString());
+        Marriage marriage = this.marriages.get(marriageId);
         if (marriage == null) return;
 
         UUID otherPlayer = player.getUniqueId().equals(marriage.getPlayer_one().getUniqueId()) ? marriage.getPlayer_two().getUniqueId() : marriage.getPlayer_one().getUniqueId();
@@ -101,14 +101,14 @@ public class MarryPlayers {
         if (Bukkit.getPlayer(otherPlayer) != null) return;
 
         plugin.getLogger().info("Unloading marriage " + marriageId.toHexString() + "...");
-        this.marriages.remove(marriage.getId().toHexString());
+        this.marriages.remove(marriage.getId());
     }
 
     public MarryPlayer getPlayer(UUID uniqueId) {
         return this.players.get(uniqueId);
     }
 
-    public Marriage getMarriage(String marriageId) {
+    public Marriage getMarriage(ObjectId marriageId) {
         return this.marriages.get(marriageId);
     }
 

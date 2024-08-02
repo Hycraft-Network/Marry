@@ -133,7 +133,7 @@ public class MarryCommand implements BasicCommand {
         }
 
         MarryPlayer marryPlayer = plugin.getPlayers().getPlayer(player.getUniqueId());
-        Marriage marriage = plugin.getPlayers().getMarriage(marryPlayer.getMarriageId().toHexString());
+        Marriage marriage = plugin.getPlayers().getMarriage(marryPlayer.getMarriageId());
 
         if (marriage == null) {
             Langer.sendMessage(player, "marry.marriage-not-found", "&cMarriage not found.");

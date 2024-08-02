@@ -11,6 +11,7 @@ genres:
 messages:
 
   marry:
+    marriage-not-found: "&cNo tienes un matrimonio."
     no-request-found: "&cNo tienes una solicitud de casamiento de {0}."
     accept-help: "&c/marry accept <jugador>"
     deny-help: "&c/marry deny <jugador>"
@@ -21,7 +22,8 @@ messages:
     marry-request: "&aHas enviado una solicitud de casamiento a {0}."
     player-request-expired: "&c{0} no respondió a tu solicitud."
     home:
-      default-set: "por defecto"
+      default-name: "por defecto"
+      not-found: "&cNo tienes una localidad de matrimonio."
       set: "&aEstableciste la localidad {0} para tu matrimonio."
       del: "&cHas eliminado la localidad {0} de tu matrimonio."
       teleporting: "&aFuiste teletransportado a la localidad {0} de tu matrimonio."
