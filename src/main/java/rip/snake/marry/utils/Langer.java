@@ -1,14 +1,14 @@
-package rip.snake.blast.utils;
+package rip.snake.marry.utils;
 
 import lombok.experimental.UtilityClass;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
-import rip.snake.blast.Blast;
+import rip.snake.marry.Marry;
 
 @UtilityClass
 public class Langer {
 
-    private final Blast plugin = Blast.getInstance();
+    private final Marry plugin = Marry.getInstance();
 
     /**
      * Send formatted message to player with arguments in place of {0}, {1}, etc.

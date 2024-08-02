@@ -1,9 +1,6 @@
-package rip.snake.marry.players;
+package rip.snake.marry.data;
 
-import dev.morphia.annotations.Entity;
-import dev.morphia.annotations.Id;
-import dev.morphia.annotations.IndexOptions;
-import dev.morphia.annotations.Indexed;
+import dev.morphia.annotations.*;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -15,11 +12,14 @@ import java.util.UUID;
 public class MarryPlayer {
 
     @Indexed(options = @IndexOptions(unique = true))
-    @Id //Id is a unique field that Mongo uses to store objects
+    @Id
     private UUID uniqueId;
 
     @Indexed
     private String username;
+
+    @Reference(idOnly = true, ignoreMissing = true)
+    private Marriage marriage;
 
     private String genre;
 

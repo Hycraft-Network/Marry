@@ -1,15 +1,11 @@
-package rip.snake.marry.players;
+package rip.snake.marry.data;
 
-import dev.morphia.annotations.Entity;
-import dev.morphia.annotations.Id;
-import dev.morphia.annotations.IndexOptions;
-import dev.morphia.annotations.Indexed;
+import dev.morphia.annotations.*;
 import lombok.Getter;
 import lombok.Setter;
 import org.bson.types.ObjectId;
 
 import java.util.Date;
-import java.util.UUID;
 
 @Entity(value = "marriages", useDiscriminator = false)
 @Setter
@@ -20,8 +16,11 @@ public class Marriage {
     @Id
     private ObjectId id;
 
-    private UUID relativeOne;
-    private UUID relativeTwo;
+    @Reference(idOnly = true)
+    private MarryPlayer player1;
+
+    @Reference(idOnly = true)
+    private MarryPlayer player2;
 
     private Date startDate;
 

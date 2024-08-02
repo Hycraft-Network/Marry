@@ -1,6 +1,5 @@
-package rip.snake.blast.utils;
+package rip.snake.marry.utils;
 
-import me.clip.placeholderapi.PlaceholderAPI;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -9,13 +8,12 @@ import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
-import rip.snake.blast.Blast;
-import rip.snake.blast.base.BlastPlayer;
-import rip.snake.blast.utils.colors.LegacyProcessor;
+import rip.snake.marry.utils.colors.LegacyProcessor;
 
 import java.util.Collection;
 
-import static rip.snake.blast.utils.colors.Legacy.deColor;
+import static rip.snake.marry.utils.colors.Legacy.deColor;
+
 
 public class StringUtils {
 
@@ -111,24 +109,6 @@ public class StringUtils {
     }
 
     /**
-     * Convert string to component and apply MiniMessage formatting
-     *
-     * @param sender  The sender of the message
-     * @param target  The target of the message
-     * @param message The message to format
-     */
-    public static void sendPrivateMessage(BlastPlayer sender, BlastPlayer target, String message) {
-        String text = Blast.getInstance().getConfig().getString("messages.tell.format", "&7MSG &8┃ %luckperms_prefix%%player_name%&8:&r %message%")
-                .replace("%message%", StringUtils.stripColors(message));
-
-        target.sendMessage(PlaceholderAPI.setPlaceholders(sender.getBukkitPlayer(), text));
-        target.setLastMessageTarget(sender.getBukkitPlayer());
-
-        sender.sendMessage(PlaceholderAPI.setPlaceholders(target.getBukkitPlayer(), text));
-        sender.setLastMessageTarget(target.getBukkitPlayer());
-    }
-
-    /**
      * Removing all color codes from a string
      *
      * @param text The text to remove color codes from
@@ -137,7 +117,6 @@ public class StringUtils {
     public static String stripColors(String text) {
         return ChatColor.stripColor(miniMessage.stripTags(text));
     }
-
 
     @NotNull
     private static String[] getStrings(long time) {

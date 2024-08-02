@@ -1,18 +1,18 @@
 package rip.snake.marry.database.impl;
 
 import dev.morphia.Datastore;
+import rip.snake.marry.data.MarryPlayer;
 import rip.snake.marry.database.AbstractDAO;
-import rip.snake.marry.players.Marriage;
 
-public class MarriageDAO extends AbstractDAO<Marriage> {
+public class MarryPlayerDAO extends AbstractDAO<MarryPlayer> {
 
-    public MarriageDAO(Datastore datastore) {
+    public MarryPlayerDAO(Datastore datastore) {
         super(datastore);
     }
 
     @Override
-    protected Class<Marriage> getEntityClass() {
-        return Marriage.class;
+    protected Class<MarryPlayer> getEntityClass() {
+        return MarryPlayer.class;
     }
 
 }

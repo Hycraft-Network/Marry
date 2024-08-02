@@ -1,5 +1,7 @@
 plugins {
     id 'java'
+    id 'xyz.jpenilla.run-paper' version '2.3.0'
+    id 'io.github.goooler.shadow' version '8.1.8'
 }
 
 group = 'rip.snake'
@@ -15,10 +17,33 @@ repositories {
         name = "sonatype"
         url = "https://oss.sonatype.org/content/groups/public/"
     }
+    maven {
+        name = "extendedclip"
+        url = 'https://repo.extendedclip.com/content/repositories/placeholderapi/'
+    }
 }
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:1.21-R0.1-SNAPSHOT")
+    compileOnly 'me.clip:placeholderapi:2.11.4'
+
+    implementation("dev.morphia.morphia:morphia-core:2.3.7")
+    implementation("org.mongodb:mongodb-driver-sync:4.10.2")
+
+    compileOnly 'org.projectlombok:lombok:1.18.34'
+    annotationProcessor 'org.projectlombok:lombok:1.18.34'
+
+    testCompileOnly 'org.projectlombok:lombok:1.18.34'
+    testAnnotationProcessor 'org.projectlombok:lombok:1.18.34'
+}
+
+shadowJar {
+    relocate 'org.mongodb', 'rip.snake.blast.libs.mongodb'
+    relocate 'dev.morphia', 'rip.snake.blast.libs.morphia'
+
+    archiveClassifier.set("")
+    archiveBaseName.set("${project.name}")
+    archiveVersion.set("${project.version}")
 }
 
 def targetJavaVersion = 21
@@ -36,6 +61,15 @@ tasks.withType(JavaCompile).configureEach {
 
     if (targetJavaVersion >= 10 || JavaVersion.current().isJava10Compatible()) {
         options.release.set(targetJavaVersion)
+    }
+}
+
+tasks {
+    runServer {
+        // Configure the Minecraft version for our task.
+        // This is the only required configuration besides applying the plugin.
+        // Your plugin's jar (or shadowJar if present) will be used automatically.
+        minecraftVersion("1.21")
     }
 }
 

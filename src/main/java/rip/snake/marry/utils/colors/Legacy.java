@@ -1,4 +1,4 @@
-package rip.snake.blast.utils.colors;
+package rip.snake.marry.utils.colors;
 
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.md_5.bungee.api.ChatColor;
