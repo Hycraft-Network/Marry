@@ -2,6 +2,7 @@ package rip.snake.marry;
 
 import lombok.Getter;
 import org.bukkit.plugin.java.JavaPlugin;
+import rip.snake.marry.commands.MarryAdminCommand;
 import rip.snake.marry.commands.MarryCommand;
 import rip.snake.marry.database.Database;
 import rip.snake.marry.listeners.player.PlayerListener;
@@ -24,6 +25,7 @@ public final class Marry extends JavaPlugin {
 
         new PlayerListener(this);
         new MarryCommand();
+        new MarryAdminCommand();
 
         this.saveDefaultConfig();
         this.database.register();
