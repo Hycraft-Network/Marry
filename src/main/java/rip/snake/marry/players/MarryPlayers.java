@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import rip.snake.marry.Marry;
 import rip.snake.marry.data.MarryPlayer;
 
+import java.util.Date;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -41,6 +42,8 @@ public class MarryPlayers {
             }
         }
 
+        marryPlayer.setLastOnline(new Date());
+
         this.players.put(uniqueId, marryPlayer);
         return marryPlayer;
     }
@@ -58,6 +61,7 @@ public class MarryPlayers {
         newMarryPlayer.setUsername(username);
         newMarryPlayer.setMarriageId(null);
         newMarryPlayer.setGenre("none");
+        newMarryPlayer.setLastOnline(new Date());
         return plugin.getDatabase().getPlayerDAO().save(newMarryPlayer);
     }
 
