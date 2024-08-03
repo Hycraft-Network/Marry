@@ -94,7 +94,7 @@ public abstract class AbstractDAO<T> {
     public T findLast() {
         List<T> results = datastore.find(getEntityClass()).stream().toList();
 
-        return results.get(results.size() - 1);
+        return results.getLast();
     }
 
     // Return list of all Ts

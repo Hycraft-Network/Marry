@@ -6,7 +6,9 @@ import lombok.Getter;
 import lombok.Setter;
 import org.bson.types.ObjectId;
 import org.bukkit.Location;
+import org.bukkit.inventory.Inventory;
 import rip.snake.marry.Marry;
+import rip.snake.marry.utils.InventoryUtils;
 import rip.snake.marry.utils.StringUtils;
 
 import java.util.Date;
@@ -34,6 +36,27 @@ public class Marriage {
     @Property("start_date")
     private Date startDate;
 
+    @Property("inventory")
+    private String inventory;
+
+    @Transient
+    private Inventory sharedInventory;
+
+    public Marriage() {
+        this.startDate = new Date();
+        this.sharedInventory = InventoryUtils.stringToInventory(this.inventory);
+    }
+
+    @PostLoad
+    public void postLoad() {
+        this.sharedInventory = InventoryUtils.stringToInventory(this.inventory);
+    }
+
+    @PrePersist
+    public void prePersist() {
+        this.inventory = InventoryUtils.inventoryToString(this.sharedInventory);
+    }
+
     public void addHome(String name, Location location) {
         this.homeNames.put(name, StringUtils.locationToString(location));
         Marry.getInstance().getMarriages().saveAsyncMarriage(this.id, false);
@@ -51,7 +74,6 @@ public class Marriage {
     }
 
     public MarryPlayer getOppositePlayer(UUID player) {
-        Marry.getInstance().getLogger().info("player: " + player + " player_one: " + player_one.getUniqueId() + " player_two: " + player_two.getUniqueId() + " | " + (player == player_one.getUniqueId()));
         return player_one.getUniqueId().equals(player) ? player_two : player_one;
     }
 

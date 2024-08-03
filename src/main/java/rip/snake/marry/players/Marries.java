@@ -92,6 +92,12 @@ public class Marries {
         return true;
     }
 
+    /**
+     * Check if a player has unloaded and save the marriage if both players are offline
+     *
+     * @param id     The id of the marriage
+     * @param quitId The id of the player who quit
+     */
     public void checkUnload(ObjectId id, UUID quitId) {
         Marriage marriage = this.marriages.get(id);
         if (marriage == null) return; // Exit if marriage doesn't exist

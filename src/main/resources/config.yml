@@ -16,7 +16,13 @@ genres:
   binocular: "Binocular"
   helicopter: "Helicopter"
 
+inventory:
+  title: "&a&lMarriage Inventory"
+  size: 54
+
 messages:
+  chest:
+    not-found: "&cNo se ha encontrado el cofre."
   marry:
     offline: "&c{0} no esta en linea."
     expired: "&cLa propuesta de matrimonio a {0} ha expirado."

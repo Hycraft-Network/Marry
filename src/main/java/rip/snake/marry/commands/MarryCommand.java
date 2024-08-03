@@ -43,6 +43,7 @@ public class MarryCommand implements BasicCommand {
             suggestions.add("del-home");
             suggestions.add("home");
             suggestions.add("divorce");
+            suggestions.add("chest");
         } else {
             suggestions.add("accept");
             suggestions.add("deny");
@@ -120,7 +121,7 @@ public class MarryCommand implements BasicCommand {
         Player target = Bukkit.getPlayer(slot);
 
         if (target == null) {
-            Langer.sendMessage(senderPlayer, "marry.offline", "&cPlayer not found.");
+            Langer.sendMessage(senderPlayer, "marry.offline", "&c{0} is offline.", slot);
             return;
         }
 
@@ -157,8 +158,18 @@ public class MarryCommand implements BasicCommand {
             case "home" -> teleportHome(player, args, marriage);
             case "info" -> displayMarriageInfo(player, marryPlayer, marriage);
             case "divorce" -> handleDivorce(player, marryPlayer, marriage);
+            case "chest" -> handleChest(player, marriage);
             default -> Langer.sendMessage(player, "invalid-command", "&cInvalid command.");
         }
+    }
+
+    private void handleChest(Player player, Marriage marriage) {
+        if (marriage.getSharedInventory() == null) {
+            Langer.sendMessage(player, "chest.not-found", "&cShared chest not found.");
+            return;
+        }
+
+        player.openInventory(marriage.getSharedInventory());
     }
 
     private void setHome(Player player, String[] args, Marriage marriage) {

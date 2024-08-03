@@ -27,8 +27,8 @@ dependencies {
     compileOnly("io.papermc.paper:paper-api:1.21-R0.1-SNAPSHOT")
     compileOnly 'me.clip:placeholderapi:2.11.4'
 
-    implementation("dev.morphia.morphia:morphia-core:2.3.7")
-    implementation("org.mongodb:mongodb-driver-sync:4.10.2")
+    implementation("dev.morphia.morphia:morphia-core:3.0.0-SNAPSHOT")
+    implementation("org.mongodb:mongodb-driver-sync:5.1.2")
     implementation("net.jodah:expiringmap:0.5.11")
 
     compileOnly 'org.projectlombok:lombok:1.18.34'
@@ -39,9 +39,9 @@ dependencies {
 }
 
 shadowJar {
-    relocate 'org.mongodb', 'rip.snake.blast.libs.mongodb'
-    relocate 'dev.morphia', 'rip.snake.blast.libs.morphia'
-    relocate 'net.jodah', 'rip.snake.blast.libs.expiringmap'
+//    relocate 'org.mongodb', 'rip.snake.marry.libs.mongodb'
+//    relocate 'dev.morphia', 'rip.snake.marry.libs.morphia'
+    relocate 'net.jodah', 'rip.snake.marry.libs.expiringmap'
 
     archiveClassifier.set("")
     archiveBaseName.set("${project.name}")
