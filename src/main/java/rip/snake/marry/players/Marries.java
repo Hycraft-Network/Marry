@@ -119,4 +119,9 @@ public class Marries {
     public Marriage getMarriage(ObjectId marriageId) {
         return this.marriages.get(marriageId);
     }
+
+    public void removeMarriage(ObjectId id) {
+        this.marriages.remove(id);
+        plugin.getDatabase().getMarriageDAO().delete(id);
+    }
 }
