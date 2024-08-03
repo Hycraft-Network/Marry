@@ -11,6 +11,7 @@ import rip.snake.marry.utils.StringUtils;
 
 import java.util.Date;
 import java.util.Map;
+import java.util.UUID;
 
 @Entity(value = "marriages", useDiscriminator = false)
 @Setter
@@ -48,4 +49,9 @@ public class Marriage {
         if (location == null) return null;
         return StringUtils.stringToLocation(location);
     }
+
+    public MarryPlayer getOppositePlayer(UUID player) {
+        return player == player_one.getUniqueId() ? player_two : player_one;
+    }
+
 }
