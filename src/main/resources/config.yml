@@ -1,5 +1,14 @@
 mongo-url: mongodb://admin:123456789@localhost:27017
 
+divorce:
+  # If true, the player can divorce; otherwise only the admin can.
+  can-divorce: true
+  # If true, the player can divorce only if the partner is online.
+  need-partner-online: true
+  # This option is used if the partner is offline and the need-partner-online is false.
+  # Time is in seconds
+  offline-time-needed: 30
+
 genres:
   none: "N/A"
   male: "Male"
@@ -7,27 +16,44 @@ genres:
   binocular: "Binocular"
   helicopter: "Helicopter"
 
-
 messages:
-
   marry:
-    marriage-not-found: "&cNo tienes un matrimonio."
-    no-request-found: "&cNo tienes una solicitud de casamiento de {0}."
-    accept-help: "&c/marry accept <jugador>"
-    deny-help: "&c/marry deny <jugador>"
-    accepted: "&aHas aceptado la solicitud de casamiento de {0}."
-    denied: "&cHas denegado la solicitud de casamiento de {0}."
-    request-denied: "&cLa solicitud de casamiento de {0} ha sido denegada."
-    receive-marry-request: "&a{0} te ha enviado una solicitud de casamiento. <click:run_command:'/marry accept {1}'><green>Click para aceptar</click> <click:run_command:'/marry deny {1}'><red>Click para denegar</click>"
-    marry-request: "&aHas enviado una solicitud de casamiento a {0}."
-    player-request-expired: "&c{0} no respondió a tu solicitud."
-    home:
-      default-name: "por defecto"
-      not-found: "&cNo tienes una localidad de matrimonio."
-      set: "&aEstableciste la localidad {0} para tu matrimonio."
-      del: "&cHas eliminado la localidad {0} de tu matrimonio."
-      teleporting: "&aFuiste teletransportado a la localidad {0} de tu matrimonio."
-    already-married: "&cYa casaste con alguien."
-    target-already-married: "&cEl jugador ya esta casado."
-    marrying: "&aCasando con {0}..."
-    help: "&a/marry <jugador>"
+    offline: "&c{0} no esta en linea."
+    expired: "&cLa propuesta de matrimonio a {0} ha expirado."
+    denied: "&c{0} ha rechazado tu propuesta de matrimonio."
+    denied-sender: "&cHas rechazado la propuesta de matrimonio de {0}."
+    accepted: "&a{0} ha aceptado tu propuesta de matrimonio."
+    accepted-sender: "&aHas aceptado la propuesta de matrimonio de {0}."
+    proposal: "&a{0} te ha propuesto matrimonio. Usa &c/marry accept {0}&a para aceptar o &c/marry deny {0}&a para rechazar."
+    proposal-sender: "&aHas propuesto matrimonio a {0}."
+    already-married: "&cYa estas casado."
+    already-married-partner: "&c{0} ya esta casado."
+    not-found: "&cNo tienes un matrimonio."
+    no-request: "&cNo tienes ninguna propuesta de matrimonio de {0}."
+    self: "&cNo puedes casarte contigo mismo."
+
+  divorce:
+    request: "&a{0} ha solicitado el divorcio. Usa &c/marry divorce {0}&a para aceptar o &c/marry deny {0}&a para rechazar."
+    request-sender: "&aHas solicitado el divorcio de {0}."
+    no-request: "&cNo tienes ninguna solicitud de divorcio."
+    denied: "&c{0} ha rechazado tu solicitud de divorcio."
+    denied-sender: "&cHas rechazado la solicitud de divorcio de {0}."
+    accepted: "&a{0} ha aceptado tu solicitud de divorcio."
+    accepted-sender: "&aHas aceptado la solicitud de divorcio de {0}."
+    not-married: "&cNo estas casado."
+    not-married-partner: "&c{0} no esta casado."
+    expired: "&cLa solicitud de divorcio a {0} ha expirado."
+  partner:
+    not-offline: "&cTu pareja no esta offline. Podrás divorciarte en {0}."
+    offline: "&cTu pareja esta offline."
+  help:
+    default: '&a/marry <player> &7- Propose marriage to a player.'
+    default-married: '&a/marry <home|sethome|delhome|divorce> &7- Manage your marriage.'
+    accept: '&a/marry accept <player> &7- Accept a marriage proposal.'
+    deny: '&a/marry deny <player> &7- Deny a marriage proposal.'
+  home:
+    default-name: "por defecto"
+    not-found: "&cNo tienes una localidad de matrimonio."
+    set: "&aEstableciste la localidad {0} para tu matrimonio."
+    del: "&cHas eliminado la localidad {0} de tu matrimonio."
+    teleporting: "&aFuiste teletransportado a la localidad {0} de tu matrimonio."
