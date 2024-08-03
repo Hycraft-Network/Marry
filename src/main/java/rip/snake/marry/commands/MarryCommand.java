@@ -15,6 +15,7 @@ import rip.snake.marry.data.Marriage;
 import rip.snake.marry.data.MarryPlayer;
 import rip.snake.marry.players.LocalPlayer;
 import rip.snake.marry.utils.Langer;
+import rip.snake.marry.utils.StringUtils;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -41,6 +42,7 @@ public class MarryCommand implements BasicCommand {
             suggestions.add("set-home");
             suggestions.add("del-home");
             suggestions.add("home");
+            suggestions.add("divorce");
         } else {
             suggestions.add("accept");
             suggestions.add("deny");
@@ -58,12 +60,17 @@ public class MarryCommand implements BasicCommand {
     public void execute(@NotNull CommandSourceStack commandSourceStack, @NotNull String[] args) {
         CommandSender sender = commandSourceStack.getSender();
         if (!(sender instanceof Player senderPlayer)) return;
+        MarryPlayer player = plugin.getPlayers().getPlayer(senderPlayer.getUniqueId());
+
         if (args.length == 0) {
-            Langer.sendMessage(senderPlayer, "marry.help", "&c/marry <player>");
+            if (player.getMarriageId() == null) {
+                Langer.sendMessage(senderPlayer, "help.default", "&c/marry <player/accept/deny>");
+            } else {
+                Langer.sendMessage(senderPlayer, "help.default-married", "&c/marry <set-home|del-home|home>");
+            }
             return;
         }
 
-        MarryPlayer player = plugin.getPlayers().getPlayer(senderPlayer.getUniqueId());
         LocalPlayer localPlayer = plugin.getLocalPlayers().getLocalPlayer(senderPlayer.getName());
         String slot = args[0];
 
@@ -94,15 +101,15 @@ public class MarryCommand implements BasicCommand {
     private void handleSingleCommands(Player senderPlayer, String[] args, LocalPlayer localPlayer, String slot) {
         if (slot.equalsIgnoreCase("accept")) {
             if (args.length == 2) {
-                localPlayer.acceptRequest(args[1]);
+                localPlayer.acceptMarryRequest(args[1]);
             } else {
-                Langer.sendMessage(senderPlayer, "marry.accept-help", "&c/marry accept <player>");
+                Langer.sendMessage(senderPlayer, "help.accept", "&c/marry accept <player>");
             }
         } else if (slot.equalsIgnoreCase("deny")) {
             if (args.length == 2) {
-                localPlayer.denyRequest(args[1]);
+                localPlayer.denyMarryRequest(args[1]);
             } else {
-                Langer.sendMessage(senderPlayer, "marry.deny-help", "&c/marry deny <player>");
+                Langer.sendMessage(senderPlayer, "help.deny", "&c/marry deny <player>");
             }
         } else {
             handleMarryRequest(senderPlayer, slot);
@@ -113,7 +120,7 @@ public class MarryCommand implements BasicCommand {
         Player target = Bukkit.getPlayer(slot);
 
         if (target == null) {
-            Langer.sendMessage(senderPlayer, "marry.not-found", "&cPlayer not found.");
+            Langer.sendMessage(senderPlayer, "marry.offline", "&cPlayer not found.");
             return;
         }
 
@@ -125,12 +132,12 @@ public class MarryCommand implements BasicCommand {
         MarryPlayer targetPlayer = plugin.getPlayers().getPlayer(target.getUniqueId());
 
         if (targetPlayer.getMarriageId() != null) {
-            Langer.sendMessage(senderPlayer, "marry.target-already-married", "&cThe player is already married.");
+            Langer.sendMessage(senderPlayer, "marry.already-married-partner", "&c{0} is already married.", target.getName());
             return;
         }
 
-        Langer.sendMessage(senderPlayer, "marry.marry-request", "&aYou have sent a marry request to {0}.", target.getName());
-        plugin.getLocalPlayers().getLocalPlayer(target.getName()).addRequest(plugin.getPlayers().getPlayer(senderPlayer.getUniqueId()));
+        Langer.sendMessage(senderPlayer, "marry.proposal-sender", "&aYou have sent a marry request to {0}.", target.getName());
+        plugin.getLocalPlayers().getLocalPlayer(target.getName()).addMarryRequest(plugin.getPlayers().getPlayer(senderPlayer.getUniqueId()));
     }
 
     private void handleMarriedCommands(Player player, String[] args) {
@@ -138,12 +145,7 @@ public class MarryCommand implements BasicCommand {
         Marriage marriage = plugin.getMarriages().getMarriage(marryPlayer.getMarriageId());
 
         if (marriage == null) {
-            Langer.sendMessage(player, "marry.marriage-not-found", "&cMarriage not found.");
-            return;
-        }
-
-        if (args.length == 0) {
-            Langer.sendMessage(player, "marry.married-help", "&c/marry <set-home|del-home|home>");
+            Langer.sendMessage(player, "marry.not-found", "&cMarriage not found.");
             return;
         }
 
@@ -154,26 +156,35 @@ public class MarryCommand implements BasicCommand {
             case "del-home" -> deleteHome(player, args, marriage);
             case "home" -> teleportHome(player, args, marriage);
             case "info" -> displayMarriageInfo(player, marryPlayer, marriage);
-            default -> Langer.sendMessage(player, "marry.invalid-command", "&cInvalid command.");
+            case "divorce" -> handleDivorce(player, marryPlayer, marriage);
+            default -> Langer.sendMessage(player, "invalid-command", "&cInvalid command.");
         }
     }
 
     private void setHome(Player player, String[] args, Marriage marriage) {
         String homeName = (args.length == 2) ? args[1] : "default";
         marriage.addHome(homeName, player.getLocation());
-        Langer.sendMessage(player, "marry.home.set", "&aYou have set {0} as your marry home.", homeName);
+
+        String defaultHomeName = Langer.getMessage("home.default-name", "default");
+        String placeholder = homeName.equals("default") ? defaultHomeName : homeName;
+
+        Langer.sendMessage(player, "home.set", "&aYou have set {0} as your marry home.", placeholder);
     }
 
     private void deleteHome(Player player, String[] args, Marriage marriage) {
         String homeName = (args.length == 2) ? args[1] : "default";
 
         if (marriage.getHome(homeName) == null) {
-            Langer.sendMessage(player, "marry.home.not-found", "&cHome not found.");
+            Langer.sendMessage(player, "home.not-found", "&cHome not found.");
             return;
         }
 
         marriage.removeHome(homeName);
-        Langer.sendMessage(player, "marry.home.del", "&aYou have deleted {0} as your marry home.", homeName);
+
+        String defaultHomeName = Langer.getMessage("home.default-name", "default");
+        String placeholder = homeName.equals("default") ? defaultHomeName : homeName;
+
+        Langer.sendMessage(player, "home.del", "&aYou have deleted {0} as your marry home.", placeholder);
     }
 
     private void teleportHome(Player player, String[] args, Marriage marriage) {
@@ -181,12 +192,44 @@ public class MarryCommand implements BasicCommand {
         Location home = marriage.getHome(homeName);
 
         if (home == null) {
-            Langer.sendMessage(player, "marry.home.not-found", "&cHome not found.");
+            Langer.sendMessage(player, "home.not-found", "&cHome not found.");
             return;
         }
 
         player.teleportAsync(home);
-        Langer.sendMessage(player, "marry.home.teleporting", "&aYou have been teleported to {0}.", homeName);
+        Langer.sendMessage(player, "home.teleporting", "&aYou have been teleported to {0}.", homeName);
+    }
+
+    private void handleDivorce(Player player, MarryPlayer marryPlayer, Marriage marriage) {
+        if (!plugin.getConfig().getBoolean("divorce.can-divorce", true)) {
+            Langer.sendMessage(player, "divorce.disabled", "&cDivorce is disabled.");
+            return;
+        }
+
+        boolean needPartnerOnline = plugin.getConfig().getBoolean("divorce.need-partner-online", false);
+        int divorceOfflineTimeNeeded = plugin.getConfig().getInt("divorce.offline-time-needed", 30);
+
+        MarryPlayer oppositePlayer = marriage.getOppositePlayer(player.getUniqueId());
+        Player partner = Bukkit.getPlayer(oppositePlayer.getUniqueId());
+
+        // Check if partner needs to be online for divorce
+        if (needPartnerOnline) {
+            // Partner must be online
+            if (partner == null) {
+                Langer.sendMessage(player, "partner.offline", "&cYour partner is offline.");
+                return;
+            }
+        } else {
+            // Partner does not need to be online but check if offline time is sufficient
+            int elapsedTimeSinceOffline = oppositePlayer.getElapsedTimeSinceOffline();
+            if (elapsedTimeSinceOffline < divorceOfflineTimeNeeded) {
+                int remainingTime = divorceOfflineTimeNeeded - elapsedTimeSinceOffline;
+                Langer.sendMessage(player, "partner.not-offline", "&cYour partner has not been offline long enough. Wait {0}", StringUtils.formatTime(remainingTime));
+                return;
+            }
+        }
+
+        Langer.sendMessage(player, "divorce.divorced", "&aYou have divorced your partner.");
     }
 
     private void displayMarriageInfo(Player player, MarryPlayer marryPlayer, Marriage marriage) {
