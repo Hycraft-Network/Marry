@@ -76,6 +76,15 @@ public abstract class AbstractDAO<T> {
         }
     }
 
+    public void delete(@NotNull ObjectId id) {
+        Query<T> query = datastore.find(getEntityClass()).filter(Filters.eq("_id", id));
+        T first = query.first();
+
+        if (first != null) {
+            datastore.delete(first);
+        }
+    }
+
     //Deletes object based on T
     public void delete(@NotNull T ob) {
         datastore.delete(ob);
