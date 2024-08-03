@@ -32,7 +32,7 @@ public class MarryAdminCommand implements BasicCommand {
     public void execute(@NotNull CommandSourceStack commandSourceStack, @NotNull String[] args) {
         CommandSender sender = commandSourceStack.getSender();
 
-        if (!sender.hasPermission("admin")) {
+        if (!sender.hasPermission("marry.admin")) {
             sender.sendMessage(cf("<red>You don't have permission to use this command."));
             return;
         }
