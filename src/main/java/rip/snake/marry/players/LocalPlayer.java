@@ -164,6 +164,8 @@ public class LocalPlayer {
                 "&c{0} has sent a divorce request to you. <click:run_command:'/divorce accept {1}'><red>Click to accept</click> " +
                         "<click:run_command:'/divorce deny {1}'><green>Click to deny</click>",
                 this.player.getUsername(), requestPlayer.getUsername());
+        Langer.sendMessage(requestPlayer.getBukkitPlayer(), "divorce.request-sender",
+                "&cYou have sent a divorce request to {0}.", this.player.getUsername());
     }
 
     /**

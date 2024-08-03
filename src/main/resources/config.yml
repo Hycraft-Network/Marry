@@ -31,10 +31,9 @@ messages:
     not-found: "&cNo tienes un matrimonio."
     no-request: "&cNo tienes ninguna propuesta de matrimonio de {0}."
     self: "&cNo puedes casarte contigo mismo."
-
   divorce:
     request: "&a{0} ha solicitado el divorcio. Usa &c/marry divorce {0}&a para aceptar o &c/marry deny {0}&a para rechazar."
-    request-sender: "&aHas solicitado el divorcio de {0}."
+    request-sender: "&aHas solicitado el divorcio a {0}."
     no-request: "&cNo tienes ninguna solicitud de divorcio."
     denied: "&c{0} ha rechazado tu solicitud de divorcio."
     denied-sender: "&cHas rechazado la solicitud de divorcio de {0}."
@@ -42,6 +41,7 @@ messages:
     accepted-sender: "&aHas aceptado la solicitud de divorcio de {0}."
     not-married: "&cNo estas casado."
     not-married-partner: "&c{0} no esta casado."
+    divorced: "&aTe has divorciado de {0}."
     expired: "&cLa solicitud de divorcio a {0} ha expirado."
   partner:
     not-offline: "&cTu pareja no esta offline. Podrás divorciarte en {0}."

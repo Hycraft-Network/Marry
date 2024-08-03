@@ -219,6 +219,9 @@ public class MarryCommand implements BasicCommand {
                 Langer.sendMessage(player, "partner.offline", "&cYour partner is offline.");
                 return;
             }
+
+            plugin.getLocalPlayers().getLocalPlayer(oppositePlayer.getUsername()).addDivorceRequest(marryPlayer);
+            return;
         } else {
             // Partner does not need to be online but check if offline time is sufficient
             int elapsedTimeSinceOffline = oppositePlayer.getElapsedTimeSinceOffline();
@@ -228,6 +231,15 @@ public class MarryCommand implements BasicCommand {
                 return;
             }
         }
+
+        oppositePlayer.setMarriageId(null);
+        marryPlayer.setMarriageId(null);
+
+        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+            plugin.getMarriages().removeMarriage(marriage.getId());
+            plugin.getPlayers().savePlayer(marryPlayer.getUniqueId(), false);
+            plugin.getDatabase().getPlayerDAO().save(oppositePlayer);
+        });
 
         Langer.sendMessage(player, "divorce.divorced", "&aYou have divorced your partner.");
     }
