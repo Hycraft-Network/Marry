@@ -51,7 +51,8 @@ public class Marriage {
     }
 
     public MarryPlayer getOppositePlayer(UUID player) {
-        return player == player_one.getUniqueId() ? player_two : player_one;
+        Marry.getInstance().getLogger().info("player: " + player + " player_one: " + player_one.getUniqueId() + " player_two: " + player_two.getUniqueId() + " | " + (player == player_one.getUniqueId()));
+        return player_one.getUniqueId().equals(player) ? player_two : player_one;
     }
 
 }
