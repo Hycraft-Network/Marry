@@ -21,6 +21,7 @@ import rip.snake.marry.utils.StringUtils;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 
 import static rip.snake.marry.utils.StringUtils.cf;
 
@@ -171,14 +172,24 @@ public class MarryCommand implements BasicCommand {
 
         String slot = args[0];
 
-        switch (slot.toLowerCase()) {
+        switch (slot.toLowerCase(Locale.ROOT)) {
             case "set-home" -> setHome(player, args, marriage);
             case "del-home" -> deleteHome(player, args, marriage);
             case "home" -> teleportHome(player, args, marriage);
 //            case "info" -> displayMarriageInfo(player, marryPlayer, marriage);
             case "divorce" -> handleDivorce(player, marryPlayer, marriage);
             case "chest" -> handleChest(player, marriage);
+            case "accept", "deny" -> handleDivorceAcceptDeny(player, marriage, slot.toLowerCase(Locale.ROOT));
             default -> Langer.sendMessage(player, "invalid-command", "&cInvalid command.");
+        }
+    }
+
+    private void handleDivorceAcceptDeny(Player player, Marriage marriage, String slot) {
+        LocalPlayer localPlayer = plugin.getLocalPlayers().getLocalPlayer(player.getName());
+        if (slot.equalsIgnoreCase("deny")) {
+            localPlayer.denyDivorceRequest(marriage.getOppositePlayer(player.getUniqueId()).getUsername());
+        } else {
+            localPlayer.acceptDivorceRequest(marriage.getOppositePlayer(player.getUniqueId()).getUsername());
         }
     }
 
@@ -290,16 +301,13 @@ public class MarryCommand implements BasicCommand {
             }
         }
 
-        oppositePlayer.setMarriageId(null);
-        marryPlayer.setMarriageId(null);
-
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
-            plugin.getMarriages().removeMarriage(marriage.getId());
-            plugin.getPlayers().savePlayer(marryPlayer.getUniqueId(), false);
-            plugin.getDatabase().getPlayerDAO().save(oppositePlayer);
+        plugin.getMarriages().divorceAsync(marryPlayer).thenAccept(divorced -> {
+            if (divorced) {
+                Langer.sendMessage(player, "divorce.divorced", "&aYou have divorced your partner.", oppositePlayer.getUsername());
+            } else {
+                Langer.sendMessage(player, "divorce.error", "&cError while divorcing.");
+            }
         });
-
-        Langer.sendMessage(player, "divorce.divorced", "&aYou have divorced your partner.", oppositePlayer.getUsername());
     }
 
     private void displayMarriageInfo(Player player, MarryPlayer marryPlayer, Marriage marriage) {
