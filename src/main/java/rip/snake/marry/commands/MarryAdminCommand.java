@@ -4,10 +4,13 @@ import io.papermc.paper.command.brigadier.BasicCommand;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.plugin.lifecycle.event.LifecycleEventManager;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
+import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
 import rip.snake.marry.Marry;
+import rip.snake.marry.data.MarryPlayer;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -47,8 +50,39 @@ public class MarryAdminCommand implements BasicCommand {
         if (command.equalsIgnoreCase("reload")) {
             plugin.reloadConfig();
             sender.sendMessage(cf("<green>Config reloaded."));
-        } else {
-            sender.sendMessage(cf("<red>Unknown command."));
+        } else if (command.equalsIgnoreCase("divorce")) {
+            if (args.length < 2) {
+                sender.sendMessage(cf("<red>Please specify a player."));
+                return;
+            }
+
+            String username = args[1];
+            Player bukkitPlayer = Bukkit.getPlayer(username);
+
+            if (bukkitPlayer == null) {
+                sender.sendMessage(cf("<red>Player not found."));
+                return;
+            }
+
+            MarryPlayer marryPlayer = plugin.getPlayers().getPlayer(bukkitPlayer.getUniqueId());
+
+            if (marryPlayer == null) {
+                sender.sendMessage(cf("<red>Error getting player data."));
+                return;
+            }
+
+            if (marryPlayer.getMarriageId() == null) {
+                sender.sendMessage(cf("<red>Player is not married."));
+                return;
+            }
+
+            plugin.getMarriages().divorceAsync(marryPlayer).thenAccept(divorced -> {
+                if (divorced) {
+                    sender.sendMessage(cf("<green>Player divorced."));
+                } else {
+                    sender.sendMessage(cf("<red>Error divorcing player."));
+                }
+            });
         }
     }
 
