@@ -33,7 +33,7 @@ public class MarryPlayer {
     public int getElapsedTimeSinceOffline() {
         if (lastOnline == null) return 0;
         if (Bukkit.getPlayer(uniqueId) != null) return 0;
-        return (int) ((System.currentTimeMillis() - lastOnline.getTime()) / 1000);
+        return (int) ((System.currentTimeMillis() - lastOnline.getTime()));
     }
 
     public boolean isOnline() {
