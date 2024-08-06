@@ -66,6 +66,11 @@ public class MarryCommand implements BasicCommand {
         if (!(sender instanceof Player senderPlayer)) return;
         MarryPlayer player = plugin.getPlayers().getPlayer(senderPlayer.getUniqueId());
 
+        if (player == null) {
+            Langer.sendMessage(senderPlayer, "player-error", "&cError while getting player data.");
+            return;
+        }
+
         if (args.length == 0) {
             if (player.getMarriageId() == null) {
                 Langer.sendMessage(senderPlayer, "help.default", "&c/marry <player/accept/deny>");
@@ -269,10 +274,12 @@ public class MarryCommand implements BasicCommand {
             plugin.getLocalPlayers().getLocalPlayer(oppositePlayer.getUsername()).addDivorceRequest(marryPlayer);
             return;
         } else {
-            // Partner does not need to be online but check if offline time is sufficient
+            // Partner does not need to be online but check if offline time is enough
             int elapsedTimeSinceOffline = oppositePlayer.getElapsedTimeSinceOffline();
-            if (elapsedTimeSinceOffline < divorceOfflineTimeNeeded) {
-                int remainingTime = divorceOfflineTimeNeeded - elapsedTimeSinceOffline;
+            boolean isElapseTimeEnough = (elapsedTimeSinceOffline / 1000) >= divorceOfflineTimeNeeded;
+
+            if (!isElapseTimeEnough && !oppositePlayer.isOnline()) {
+                int remainingTime = (divorceOfflineTimeNeeded * 1000) - elapsedTimeSinceOffline;
                 Langer.sendMessage(player, "partner.not-offline", "&cYour partner has not been offline long enough. Wait {0}", StringUtils.formatTime(remainingTime));
                 return;
             }
