@@ -7,6 +7,7 @@ import org.bukkit.entity.Player;
 import rip.snake.marry.Marry;
 import rip.snake.marry.data.Marriage;
 import rip.snake.marry.data.MarryPlayer;
+import rip.snake.marry.utils.Langer;
 
 import java.util.Map;
 import java.util.UUID;
@@ -144,9 +145,14 @@ public class Marries {
         plugin.getPlayers().savePlayer(marryPlayer.getUniqueId(), false);
         plugin.getDatabase().getPlayerDAO().save(oppositePlayer);
 
+        if (marryPlayer.isOnline()) {
+            Langer.sendMessage(marryPlayer.getBukkitPlayer(), "divorce.divorced", "&aYou have divorced your partner {0}.", oppositePlayer.getUsername());
+        }
+
         // verify if opposite player is online
         if (oppositePlayer.isOnline()) {
             plugin.getPlayers().getPlayer(oppositePlayer.getUniqueId()).setMarriageId(null);
+            Langer.sendMessage(oppositePlayer.getBukkitPlayer(), "divorce.divorced", "&aYou have divorced your partner {0}.", marryPlayer.getUsername());
         }
 
         return true;
