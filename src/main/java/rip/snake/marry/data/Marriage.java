@@ -77,4 +77,7 @@ public class Marriage {
         return player_one.getUniqueId().equals(player) ? player_two : player_one;
     }
 
+    public long calculateDatingTime() {
+        return new Date().getTime() - this.startDate.getTime();
+    }
 }
