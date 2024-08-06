@@ -46,6 +46,7 @@ messages:
     no-request: "&cNo tienes ninguna propuesta de matrimonio de {0}."
     self: "&cNo puedes casarte contigo mismo."
   divorce:
+    error: "&cNo se ha podido solicitar el divorcio."
     request: "&a{0} ha solicitado el divorcio. Usa &c/marry divorce {0}&a para aceptar o &c/marry deny {0}&a para rechazar."
     request-sender: "&aHas solicitado el divorcio a {0}."
     no-request: "&cNo tienes ninguna solicitud de divorcio."
