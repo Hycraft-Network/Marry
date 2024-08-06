@@ -46,9 +46,9 @@ public class LocalPlayer {
 
         this.marriageRequests.put(requestPlayer.getUsername().toLowerCase(Locale.ROOT), requestPlayer);
         Langer.sendMessage(playerEntity, "marry.proposal",
-                "&a{0} has sent a marry request to you. <click:run_command:'/marry accept {1}'><green>Click to accept</click> " +
-                        "<click:run_command:'/marry deny {1}'><red>Click to deny</click>",
-                this.player.getUsername(), requestPlayer.getUsername());
+                "&a{0} has sent a marry request to you. <click:run_command:'/marry accept {0}'><green>Click to accept</click> " +
+                        "<click:run_command:'/marry deny {0}'><red>Click to deny</click>",
+                requestPlayer.getUsername());
     }
 
     /**
@@ -76,7 +76,7 @@ public class LocalPlayer {
 
         if (accept) {
             createMarriage(requestMarryPlayer);
-            Langer.sendMessage(localPlayer, "accepted-sender", "&aYou have accepted the marry request from {0}.", username);
+            Langer.sendMessage(localPlayer, "marry.accepted-sender", "&aYou have accepted the marry request from {0}.", username);
             Langer.sendMessage(requestMarryPlayer.getBukkitPlayer(), "marry.accepted", "&aYour marry request to {0} has been accepted.", this.player.getUsername());
         } else {
             sendMarryDenialMessages(localPlayer, requestMarryPlayer);
@@ -161,9 +161,9 @@ public class LocalPlayer {
 
         this.divorceRequests.put(requestPlayer.getUsername().toLowerCase(Locale.ROOT), requestPlayer);
         Langer.sendMessage(playerEntity, "divorce.request",
-                "&c{0} has sent a divorce request to you. <click:run_command:'/divorce accept {1}'><red>Click to accept</click> " +
-                        "<click:run_command:'/divorce deny {1}'><green>Click to deny</click>",
-                this.player.getUsername(), requestPlayer.getUsername());
+                "&c{0} has sent a divorce request to you. <click:run_command:'/divorce accept {0}'><red>Click to accept</click> " +
+                        "<click:run_command:'/divorce deny {0}'><green>Click to deny</click>",
+                requestPlayer.getUsername());
         Langer.sendMessage(requestPlayer.getBukkitPlayer(), "divorce.request-sender",
                 "&cYou have sent a divorce request to {0}.", this.player.getUsername());
     }
