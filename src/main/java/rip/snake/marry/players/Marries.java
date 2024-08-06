@@ -143,6 +143,12 @@ public class Marries {
         plugin.getMarriages().removeMarriage(marriage.getId());
         plugin.getPlayers().savePlayer(marryPlayer.getUniqueId(), false);
         plugin.getDatabase().getPlayerDAO().save(oppositePlayer);
+
+        // verify if opposite player is online
+        if (oppositePlayer.isOnline()) {
+            plugin.getPlayers().getPlayer(oppositePlayer.getUniqueId()).setMarriageId(null);
+        }
+
         return true;
     }
 
