@@ -7,6 +7,7 @@ import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.command.CommandSender;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
@@ -36,7 +37,9 @@ public class MarryCommand implements BasicCommand {
     }
 
     private static @NotNull List<String> getSuggestions(Player senderPlayer, MarryPlayer player) {
-        List<String> suggestions = new ArrayList<>();
+        List<String> suggestions = new ArrayList<>(
+                List.of("genre")
+        );
 
         if (player.getMarriageId() != null) {
             suggestions.add("set-home");
@@ -75,6 +78,7 @@ public class MarryCommand implements BasicCommand {
         LocalPlayer localPlayer = plugin.getLocalPlayers().getLocalPlayer(senderPlayer.getName());
         String slot = args[0];
 
+        if (handleGenre(senderPlayer, player, args)) return;
         if (player.getMarriageId() != null) {
             handleMarriedCommands(senderPlayer, args);
         } else {
@@ -90,10 +94,20 @@ public class MarryCommand implements BasicCommand {
         MarryPlayer player = plugin.getPlayers().getPlayer(senderPlayer.getUniqueId());
         LocalPlayer localPlayer = plugin.getLocalPlayers().getLocalPlayer(senderPlayer.getName());
 
-        if (args.length > 2) return List.of();
         if (args.length == 1) {
             if (localPlayer == null || localPlayer.getMarriageRequests().isEmpty()) return List.of();
             return localPlayer.getMarriageRequests().keySet();
+        }
+        if (args.length == 2) {
+            String slot = args[0];
+
+            if (slot.equalsIgnoreCase("genre")) {
+                ConfigurationSection genresSection = plugin.getConfig().getConfigurationSection("genres");
+                if (genresSection == null) return List.of();
+                return genresSection.getKeys(false);
+            }
+
+            return List.of();
         }
 
         return getSuggestions(senderPlayer, player);
@@ -156,7 +170,7 @@ public class MarryCommand implements BasicCommand {
             case "set-home" -> setHome(player, args, marriage);
             case "del-home" -> deleteHome(player, args, marriage);
             case "home" -> teleportHome(player, args, marriage);
-            case "info" -> displayMarriageInfo(player, marryPlayer, marriage);
+//            case "info" -> displayMarriageInfo(player, marryPlayer, marriage);
             case "divorce" -> handleDivorce(player, marryPlayer, marriage);
             case "chest" -> handleChest(player, marriage);
             default -> Langer.sendMessage(player, "invalid-command", "&cInvalid command.");
@@ -173,7 +187,7 @@ public class MarryCommand implements BasicCommand {
     }
 
     private void setHome(Player player, String[] args, Marriage marriage) {
-        String homeName = (args.length == 2) ? args[1] : "default";
+        String homeName = /*(args.length == 2) ? args[1] :*/ "default";
         marriage.addHome(homeName, player.getLocation());
 
         String defaultHomeName = Langer.getMessage("home.default-name", "default");
@@ -183,7 +197,7 @@ public class MarryCommand implements BasicCommand {
     }
 
     private void deleteHome(Player player, String[] args, Marriage marriage) {
-        String homeName = (args.length == 2) ? args[1] : "default";
+        String homeName = /*(args.length == 2) ? args[1] :*/ "default";
 
         if (marriage.getHome(homeName) == null) {
             Langer.sendMessage(player, "home.not-found", "&cHome not found.");
@@ -199,7 +213,7 @@ public class MarryCommand implements BasicCommand {
     }
 
     private void teleportHome(Player player, String[] args, Marriage marriage) {
-        String homeName = (args.length == 2) ? args[1] : "default";
+        String homeName = /*(args.length == 2) ? args[1] :*/ "default";
         Location home = marriage.getHome(homeName);
 
         if (home == null) {
@@ -209,6 +223,27 @@ public class MarryCommand implements BasicCommand {
 
         player.teleportAsync(home);
         Langer.sendMessage(player, "home.teleporting", "&aYou have been teleported to {0}.", homeName);
+    }
+
+    private boolean handleGenre(Player player, MarryPlayer marryPlayer, String[] args) {
+        if (!args[0].equalsIgnoreCase("genre")) return false;
+
+        if (args.length == 1) {
+            Langer.sendMessage(player, "genre.help", "&c/marry genre <genre>");
+            return true;
+        }
+
+        String genre = args[1];
+        String prefix = plugin.getConfig().getString("genres." + genre, null);
+
+        if (prefix == null) {
+            Langer.sendMessage(player, "genre.not-found", "&cGenre not found.");
+            return true;
+        }
+
+        marryPlayer.setGenre(genre);
+        Langer.sendMessage(player, "genre.set", "&aYou have set your genre to {0}.", genre);
+        return true;
     }
 
     private void handleDivorce(Player player, MarryPlayer marryPlayer, Marriage marriage) {
