@@ -9,6 +9,7 @@ import rip.snake.marry.listeners.player.PlayerListener;
 import rip.snake.marry.players.LocalPlayers;
 import rip.snake.marry.players.Marries;
 import rip.snake.marry.players.MarryPlayers;
+import rip.snake.marry.utils.placeholder.PapiMarry;
 
 @Getter
 public final class Marry extends JavaPlugin {
@@ -35,6 +36,8 @@ public final class Marry extends JavaPlugin {
 
         this.saveDefaultConfig();
         this.database.register();
+
+        new PapiMarry().register();
     }
 
     @Override
