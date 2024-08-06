@@ -43,6 +43,7 @@ public class MarryPlayers {
         }
 
         marryPlayer.setLastOnline(new Date());
+        marryPlayer.setUsername(username);
 
         this.players.put(uniqueId, marryPlayer);
         return marryPlayer;
