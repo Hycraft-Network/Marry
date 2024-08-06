@@ -6,6 +6,7 @@ import org.bson.types.ObjectId;
 import org.bukkit.entity.Player;
 import rip.snake.marry.Marry;
 import rip.snake.marry.data.Marriage;
+import rip.snake.marry.data.MarryPlayer;
 
 import java.util.Map;
 import java.util.UUID;
@@ -60,6 +61,7 @@ public class Marries {
      */
     public boolean loadMarriage(ObjectId id) {
         if (id == null) return false;
+        if (this.marriages.containsKey(id)) return true;
         Marriage marriage = plugin.getDatabase().getMarriageDAO().get(id);
         if (marriage == null) return false;
         this.marriages.put(id, marriage);
@@ -120,6 +122,38 @@ public class Marries {
         Marry.getInstance().getLogger().info("Both players are offline, saving marriage and removing from cache");
         // Both players are offline, save the marriage and remove from cache
         this.saveMarriage(id, true);
+    }
+
+    /**
+     * Divorce two players in a marriage
+     *
+     * @param marryPlayer The player who is divorcing
+     * @return True if the players were divorced, false otherwise
+     */
+    public boolean divorce(MarryPlayer marryPlayer) {
+        ObjectId marriageId = marryPlayer.getMarriageId();
+        Marriage marriage = plugin.getMarriages().getMarriage(marriageId);
+        if (marriage == null) return false;
+
+        MarryPlayer oppositePlayer = marriage.getOppositePlayer(marryPlayer.getUniqueId());
+
+        oppositePlayer.setMarriageId(null);
+        marryPlayer.setMarriageId(null);
+
+        plugin.getMarriages().removeMarriage(marriage.getId());
+        plugin.getPlayers().savePlayer(marryPlayer.getUniqueId(), false);
+        plugin.getDatabase().getPlayerDAO().save(oppositePlayer);
+        return true;
+    }
+
+    /**
+     * Divorce two players in a marriage asynchronously
+     *
+     * @param marryPlayer The player who is divorcing
+     * @return A future that completes when the players are divorced
+     */
+    public CompletableFuture<Boolean> divorceAsync(MarryPlayer marryPlayer) {
+        return CompletableFuture.supplyAsync(() -> this.divorce(marryPlayer));
     }
 
     public Marriage getMarriage(ObjectId marriageId) {
