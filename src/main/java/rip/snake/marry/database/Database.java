@@ -49,6 +49,7 @@ public class Database {
     }
 
     private void connect(String host) {
+        String database = this.plugin.getConfig().getString("mongo-database", "marries");
         ConnectionString connectionString = new ConnectionString(host); //Mongo connection string object
 
         MongoClientSettings settings = MongoClientSettings.builder() //Settings building
@@ -60,7 +61,7 @@ public class Database {
 
         client = MongoClients.create(settings); //Actually start the connection
 
-        datastore = Morphia.createDatastore(client, MorphiaConfig.load().database("marries"));
+        datastore = Morphia.createDatastore(client, MorphiaConfig.load().database(database));
     }
 
 }
