@@ -88,7 +88,7 @@ public class MarryAdminCommand implements BasicCommand {
 
     @Override
     public @NotNull Collection<String> suggest(@NotNull CommandSourceStack commandSourceStack, @NotNull String[] args) {
-        if (args.length > 0) return List.of();
+        if (args.length > 2) return List.of();
 
         CommandSender sender = commandSourceStack.getSender();
         if (!sender.hasPermission("admin")) {
@@ -98,6 +98,13 @@ public class MarryAdminCommand implements BasicCommand {
         List<String> suggestions = new ArrayList<>();
 
         suggestions.add("reload");
+        suggestions.add("divorce");
+
+        if (args[0].equalsIgnoreCase("divorce"))
+            for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
+                suggestions.add(onlinePlayer.getName());
+            }
+
 
         return suggestions;
     }
