@@ -102,7 +102,7 @@ public class Marries {
      * @param quitId The id of the player who quit
      */
     public void checkUnload(ObjectId id, UUID quitId) {
-        Marriage marriage = this.marriages.get(id);
+        Marriage marriage = this.marriages.getOrDefault(id, null);
         if (marriage == null) return; // Exit if marriage doesn't exist
 
         UUID playerOneId = marriage.getPlayer_one().getUniqueId();

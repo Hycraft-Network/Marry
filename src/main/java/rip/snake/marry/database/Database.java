@@ -23,9 +23,9 @@ public class Database {
     private Datastore datastore;
 
     @Getter
-    private MarriageDAO marriageDAO;
-    @Getter
     private MarryPlayerDAO playerDAO;
+    @Getter
+    private MarriageDAO marriageDAO;
 
     public Database(Marry plugin) {
         this.plugin = plugin;
@@ -40,8 +40,8 @@ public class Database {
             return;
         }
 
-        this.marriageDAO = new MarriageDAO(datastore);
         this.playerDAO = new MarryPlayerDAO(datastore);
+        this.marriageDAO = new MarriageDAO(datastore);
     }
 
     public void unregister() {

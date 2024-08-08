@@ -48,7 +48,7 @@ public class MarryAdminCommand implements BasicCommand {
         String command = args[0];
 
         if (command.equalsIgnoreCase("reload")) {
-            plugin.reloadConfig();
+            plugin.reload();
             sender.sendMessage(cf("<green>Config reloaded."));
         } else if (command.equalsIgnoreCase("divorce")) {
             if (args.length < 2) {
@@ -100,11 +100,11 @@ public class MarryAdminCommand implements BasicCommand {
         suggestions.add("reload");
         suggestions.add("divorce");
 
-        if (args[0].equalsIgnoreCase("divorce"))
+        if (args.length >= 1 && args[0].equalsIgnoreCase("divorce")) {
             for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
                 suggestions.add(onlinePlayer.getName());
             }
-
+        }
 
         return suggestions;
     }
