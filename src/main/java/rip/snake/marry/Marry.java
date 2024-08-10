@@ -23,7 +23,7 @@ public final class Marry extends JavaPlugin {
     private final MarryPlayers players = new MarryPlayers(this);
     private final LocalPlayers localPlayers = new LocalPlayers();
 
-    private final PapiMarry papiMarry = new PapiMarry();
+    private PapiMarry papiMarry;
 
     public Marry() {
         instance = this;
@@ -39,6 +39,7 @@ public final class Marry extends JavaPlugin {
         this.saveDefaultConfig();
         this.database.register();
 
+        this.papiMarry = new PapiMarry();
         this.papiMarry.register();
     }
 
