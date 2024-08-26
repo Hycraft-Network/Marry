@@ -39,8 +39,8 @@ dependencies {
 }
 
 shadowJar {
-//    relocate 'org.mongodb', 'rip.snake.marry.libs.mongodb'
-//    relocate 'dev.morphia', 'rip.snake.marry.libs.morphia'
+    relocate 'org.mongodb', 'rip.snake.marry.libs.mongodb'
+    relocate 'dev.morphia', 'rip.snake.marry.libs.morphia'
     relocate 'net.jodah', 'rip.snake.marry.libs.expiringmap'
 
     archiveClassifier.set("")

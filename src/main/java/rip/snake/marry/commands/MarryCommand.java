@@ -67,6 +67,11 @@ public class MarryCommand implements BasicCommand {
         if (!(sender instanceof Player senderPlayer)) return;
         MarryPlayer player = plugin.getPlayers().getPlayer(senderPlayer.getUniqueId());
 
+        if (!sender.hasPermission("marry.use")) {
+            Langer.sendMessage(senderPlayer, "no-permission", "&cYou don't have permission to use this command.");
+            return;
+        }
+
         if (player == null) {
             Langer.sendMessage(senderPlayer, "player-error", "&cError while getting player data.");
             return;
