@@ -23,8 +23,11 @@ inventory:
   title: "&a&lMarriage Inventory"
   size: 54
 
-messages:
+placeholder:
+  player-not-found: "N/A"
+  marriage-not-found: "No estas casado"
 
+messages:
   genre:
     help: "&a/marry genre <genre> &7- Set your genre."
     set: "&aYou have set your genre to {0}."
