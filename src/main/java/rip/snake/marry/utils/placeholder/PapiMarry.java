@@ -7,6 +7,7 @@ import org.jetbrains.annotations.Nullable;
 import rip.snake.marry.Marry;
 import rip.snake.marry.data.Marriage;
 import rip.snake.marry.data.MarryPlayer;
+import rip.snake.marry.utils.Langer;
 import rip.snake.marry.utils.StringUtils;
 
 @SuppressWarnings("ALL")
@@ -34,7 +35,7 @@ public class PapiMarry extends PlaceholderExpansion {
         MarryPlayer marryPlayer = plugin.getPlayers().getPlayer(rawPlayer.getUniqueId());
 
         if (marryPlayer == null) {
-            return "player-not-found";
+            return Langer.getMessage("placeholder.player-not-found", "Player not found");
         }
 
         if (params.equalsIgnoreCase("is_married")) {
@@ -45,7 +46,7 @@ public class PapiMarry extends PlaceholderExpansion {
 
         if (marryPlayer.getMarriageId() == null) return params;
         Marriage marriage = plugin.getMarriages().getMarriage(marryPlayer.getMarriageId());
-        if (marriage == null) return "marriage-not-found";
+        if (marriage == null) return Langer.getMessage("placeholder.marriage-not-found", "Marriage not found");
 
         if (params.equalsIgnoreCase("partner")) {
             return marriage.getOppositePlayer(marryPlayer.getUniqueId()).getUsername();
