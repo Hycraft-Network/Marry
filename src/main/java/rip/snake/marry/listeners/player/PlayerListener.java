@@ -10,12 +10,15 @@ import rip.snake.marry.listeners.BaseListener;
 
 import java.util.UUID;
 
+import static rip.snake.marry.utils.StringUtils.cf;
+
 public class PlayerListener extends BaseListener {
 
     public PlayerListener(Marry plugin) {
         super(plugin);
     }
 
+    @SuppressWarnings("CallToPrintStackTrace")
     @EventHandler
     public void onPlayerLogin(AsyncPlayerPreLoginEvent event) {
         if (event.getLoginResult() != AsyncPlayerPreLoginEvent.Result.ALLOWED) return;
@@ -23,8 +26,13 @@ public class PlayerListener extends BaseListener {
         String username = event.getName();
         UUID uuid = event.getUniqueId();
 
-        MarryPlayer marryPlayer = plugin.getPlayers().loadPlayer(uuid, username);
-        plugin.getLocalPlayers().loadLocalPlayer(marryPlayer);
+        try {
+            MarryPlayer marryPlayer = plugin.getPlayers().loadPlayer(uuid, username);
+            plugin.getLocalPlayers().loadLocalPlayer(marryPlayer);
+        } catch (Exception e) {
+            event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, cf("Try again later"));
+            e.printStackTrace();
+        }
     }
 
     @EventHandler
@@ -44,6 +52,7 @@ public class PlayerListener extends BaseListener {
 
     private void handleQuit(UUID uniqueId, String username) {
         MarryPlayer marryPlayer = plugin.getPlayers().getPlayers().get(uniqueId);
+        if (marryPlayer == null) return;
 
         plugin.getPlayers().savePlayerAsync(uniqueId, true);
         plugin.getLocalPlayers().removeLocalPlayer(username);
