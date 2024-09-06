@@ -39,6 +39,7 @@ dependencies {
 }
 
 shadowJar {
+    relocate 'com.mongodb', 'rip.snake.marry.libs.mongodb'
     relocate 'org.mongodb', 'rip.snake.marry.libs.mongodb'
     relocate 'org.bson', 'rip.snake.marry.libs.bson'
     relocate 'dev.morphia', 'rip.snake.marry.libs.morphia'
