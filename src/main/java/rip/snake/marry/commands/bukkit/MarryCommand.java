@@ -20,6 +20,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import static rip.snake.marry.utils.StringUtils.cf;
+
 public class MarryCommand implements CommandExecutor, TabCompleter {
 
     private final Marry plugin = Marry.getInstance();
@@ -198,7 +200,7 @@ public class MarryCommand implements CommandExecutor, TabCompleter {
     }
 
     private void setHome(Player player, String[] args, Marriage marriage) {
-        String homeName = "default";
+        String homeName = /*(args.length == 2) ? args[1] :*/ "default";
         marriage.addHome(homeName, player.getLocation());
 
         String defaultHomeName = Langer.getMessage("home.default-name", "default");
@@ -208,7 +210,7 @@ public class MarryCommand implements CommandExecutor, TabCompleter {
     }
 
     private void deleteHome(Player player, String[] args, Marriage marriage) {
-        String homeName = "default";
+        String homeName = /*(args.length == 2) ? args[1] :*/ "default";
 
         if (marriage.getHome(homeName) == null) {
             Langer.sendMessage(player, "home.not-found", "&cHome not found.");
@@ -224,7 +226,7 @@ public class MarryCommand implements CommandExecutor, TabCompleter {
     }
 
     private void teleportHome(Player player, String[] args, Marriage marriage) {
-        String homeName = "default";
+        String homeName = /*(args.length == 2) ? args[1] :*/ "default";
         Location home = marriage.getHome(homeName);
 
         if (home == null) {
@@ -232,7 +234,7 @@ public class MarryCommand implements CommandExecutor, TabCompleter {
             return;
         }
 
-        player.teleport(home);
+        player.teleportAsync(home);
         Langer.sendMessage(player, "home.teleporting", "&aYou have been teleported to {0}.", homeName);
     }
 
@@ -269,7 +271,9 @@ public class MarryCommand implements CommandExecutor, TabCompleter {
         MarryPlayer oppositePlayer = marriage.getOppositePlayer(player.getUniqueId());
         Player partner = Bukkit.getPlayer(oppositePlayer.getUniqueId());
 
+        // Check if partner needs to be online for divorce
         if (needPartnerOnline) {
+            // Partner must be online
             if (partner == null) {
                 Langer.sendMessage(player, "partner.offline", "&cYour partner is offline.");
                 return;
@@ -278,6 +282,7 @@ public class MarryCommand implements CommandExecutor, TabCompleter {
             plugin.getLocalPlayers().getLocalPlayer(oppositePlayer.getUsername()).addDivorceRequest(marryPlayer);
             return;
         } else {
+            // Partner does not need to be online but check if offline time is enough
             int elapsedTimeSinceOffline = oppositePlayer.getElapsedTimeSinceOffline();
             boolean isElapseTimeEnough = (elapsedTimeSinceOffline / 1000) >= divorceOfflineTimeNeeded;
 
@@ -301,4 +306,5 @@ public class MarryCommand implements CommandExecutor, TabCompleter {
             }
         });
     }
+
 }
