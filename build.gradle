@@ -5,7 +5,7 @@ plugins {
 }
 
 group = 'rip.snake'
-version = '1.0.10-BETA'
+version = '1.0.11-BETA'
 
 repositories {
     mavenCentral()
@@ -19,13 +19,13 @@ repositories {
     }
     maven {
         name = "extendedclip"
-        url = 'https://repo.extendedclip.com/content/repositories/placeholderapi/'
+        url = 'https://repo.extendedclip.com/releases/'
     }
 }
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:1.21-R0.1-SNAPSHOT")
-    compileOnly 'me.clip:placeholderapi:2.11.4'
+    compileOnly 'me.clip:placeholderapi:2.11.6'
 
     implementation("dev.morphia.morphia:morphia-core:3.0.0-SNAPSHOT")
     implementation("org.mongodb:mongodb-driver-sync:5.1.2")
@@ -73,7 +73,7 @@ tasks {
         // Configure the Minecraft version for our task.
         // This is the only required configuration besides applying the plugin.
         // Your plugin's jar (or shadowJar if present) will be used automatically.
-        minecraftVersion("1.21")
+        minecraftVersion("1.20.1")
     }
 }
 

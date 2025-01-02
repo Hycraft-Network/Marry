@@ -44,7 +44,7 @@ public class PapiMarry extends PlaceholderExpansion {
             return plugin.getConfig().getString("genres." + marryPlayer.getGenre(), "Unknown");
         }
 
-        if (marryPlayer.getMarriageId() == null) return params;
+        if (marryPlayer.getMarriageId() == null) return Langer.getMessage("placeholder.not-married", "Not married");
         Marriage marriage = plugin.getMarriages().getMarriage(marryPlayer.getMarriageId());
         if (marriage == null) return Langer.getMessage("placeholder.marriage-not-found", "Marriage not found");
 
@@ -54,6 +54,6 @@ public class PapiMarry extends PlaceholderExpansion {
             return StringUtils.formatTime(marriage.calculateDatingTime());
         }
 
-        return params;
+        return String.format("Params 2: %s", params);
     }
 }

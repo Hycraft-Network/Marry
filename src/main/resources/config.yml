@@ -24,6 +24,7 @@ inventory:
   size: 54
 
 placeholder:
+  not-married: "Not married"
   player-not-found: "N/A"
   marriage-not-found: "No estas casado"
 

@@ -1,0 +1,14 @@
+name: Marry
+version: '1.0.0-BETA'
+main: rip.snake.marry.Marry
+api-version: '1.20'
+dependencies: [ 'PlaceholderAPI' ]
+commands:
+  marry:
+    description: Marry commands
+    aliases: [ 'marry' ]
+    permission: marry.use
+  marryadmin:
+    description: Marry admin commands
+    aliases: [ 'marryadmin', 'ma' ]
+    permission: marry.admin
