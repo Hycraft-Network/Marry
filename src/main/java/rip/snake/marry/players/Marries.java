@@ -157,6 +157,8 @@ public class Marries {
             Langer.sendMessage(oppositePlayer.getBukkitPlayer(), "divorce.divorced", "&aYou have divorced your partner {0}.", marryPlayer.getUsername());
         }
 
+        Langer.broadcastMessage("divorce.global-announcement", "&c{0} and {1} have divorced!", marryPlayer.getUsername(), oppositePlayer.getUsername());
+
         return true;
     }
 

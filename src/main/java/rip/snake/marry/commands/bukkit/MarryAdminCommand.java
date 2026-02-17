@@ -22,8 +22,6 @@ public class MarryAdminCommand implements CommandExecutor, TabCompleter {
     public MarryAdminCommand() {
         plugin.getCommand("marryadmin").setExecutor(this);
         plugin.getCommand("marryadmin").setTabCompleter(this);
-        plugin.getCommand("ma").setExecutor(this);
-        plugin.getCommand("ma").setTabCompleter(this);
     }
 
     @Override

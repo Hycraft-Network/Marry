@@ -10,5 +10,5 @@ commands:
     permission: marry.use
   marryadmin:
     description: Marry admin commands
-    aliases: [ 'marryadmin', 'ma' ]
+    aliases: [ 'marryadmin' ]
     permission: marry.admin

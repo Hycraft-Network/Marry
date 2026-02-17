@@ -69,6 +69,18 @@ public class Langer {
     }
 
     /**
+     * Broadcast formatted message to all players with arguments in place of {0}, {1}, etc.
+     *
+     * @param path path to message
+     * @param def  default message
+     * @param args arguments to replace
+     */
+    public void broadcastMessage(String path, String def, Object... args) {
+        String message = plugin.getConfig().getString("messages." + path, def);
+        org.bukkit.Bukkit.broadcast(StringUtils.cf(parse(message, args)));
+    }
+
+    /**
      * Transform object to placeholders in string following format {0}, {1}, etc.
      *
      * @param message message to parse

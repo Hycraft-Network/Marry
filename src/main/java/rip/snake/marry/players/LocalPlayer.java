@@ -147,6 +147,9 @@ public class LocalPlayer {
 
             Marry.getInstance().getPlayers().savePlayer(this.player.getUniqueId(), false);
             Marry.getInstance().getPlayers().savePlayer(requestMarryPlayer.getUniqueId(), false);
+
+            Langer.broadcastMessage("marry.global-announcement", "&a{0} and {1} are now married!",
+                    this.player.getUsername(), requestMarryPlayer.getUsername());
         });
     }
 
@@ -255,6 +258,9 @@ public class LocalPlayer {
 
                 Marry.getInstance().getPlayers().savePlayer(this.player.getUniqueId(), false);
                 Marry.getInstance().getPlayers().savePlayer(requestDivorcePlayer.getUniqueId(), false);
+
+                Langer.broadcastMessage("divorce.global-announcement", "&c{0} and {1} have divorced!",
+                        this.player.getUsername(), requestDivorcePlayer.getUsername());
             });
         }
     }

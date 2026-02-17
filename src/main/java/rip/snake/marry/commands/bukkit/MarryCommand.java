@@ -8,6 +8,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import rip.snake.marry.Marry;
 import rip.snake.marry.data.Marriage;
@@ -42,6 +43,9 @@ public class MarryCommand implements CommandExecutor, TabCompleter {
             suggestions.add("home");
             suggestions.add("divorce");
             suggestions.add("chest");
+            suggestions.add("kiss");
+            suggestions.add("hug");
+            suggestions.add("gift");
         } else {
             suggestions.add("accept");
             suggestions.add("deny");
@@ -99,19 +103,19 @@ public class MarryCommand implements CommandExecutor, TabCompleter {
         LocalPlayer localPlayer = plugin.getLocalPlayers().getLocalPlayer(senderPlayer.getName());
 
         if (args.length == 1) {
-            if (localPlayer == null || localPlayer.getMarriageRequests().isEmpty()) return List.of();
-            return new ArrayList<>(localPlayer.getMarriageRequests().keySet());
+            if (localPlayer != null && !localPlayer.getMarriageRequests().isEmpty()) {
+                return new ArrayList<>(localPlayer.getMarriageRequests().keySet());
+            }
         }
         if (args.length == 2) {
             String slot = args[0];
 
             if (slot.equalsIgnoreCase("genre")) {
                 ConfigurationSection genresSection = plugin.getConfig().getConfigurationSection("genres");
-                if (genresSection == null) return List.of();
-                return new ArrayList<>(genresSection.getKeys(false));
+                if (genresSection != null) {
+                    return new ArrayList<>(genresSection.getKeys(false));
+                }
             }
-
-            return List.of();
         }
 
         return getSuggestions(senderPlayer, player);
@@ -176,9 +180,65 @@ public class MarryCommand implements CommandExecutor, TabCompleter {
             case "home" -> teleportHome(player, args, marriage);
             case "divorce" -> handleDivorce(player, marryPlayer, marriage);
             case "chest" -> handleChest(player, marriage);
+            case "kiss" -> handleKiss(player, marriage);
+            case "hug" -> handleHug(player, marriage);
+            case "gift" -> handleGift(player, marriage);
             case "accept", "deny" -> handleDivorceAcceptDeny(player, marriage, slot.toLowerCase(Locale.ROOT));
             default -> Langer.sendMessage(player, "invalid-command", "&cInvalid command.");
         }
+    }
+
+    private void handleKiss(Player player, Marriage marriage) {
+        MarryPlayer oppositePlayer = marriage.getOppositePlayer(player.getUniqueId());
+        Player partner = Bukkit.getPlayer(oppositePlayer.getUniqueId());
+
+        if (partner == null) {
+            Langer.sendMessage(player, "partner.offline", "&cYour partner is offline.");
+            return;
+        }
+
+        Langer.sendMessage(player, "kiss.sender", "&aYou kissed {0}.", partner.getName());
+        Langer.sendMessage(partner, "kiss.receiver", "&d{0} kissed you.", player.getName());
+    }
+
+    private void handleHug(Player player, Marriage marriage) {
+        MarryPlayer oppositePlayer = marriage.getOppositePlayer(player.getUniqueId());
+        Player partner = Bukkit.getPlayer(oppositePlayer.getUniqueId());
+
+        if (partner == null) {
+            Langer.sendMessage(player, "partner.offline", "&cYour partner is offline.");
+            return;
+        }
+
+        Langer.sendMessage(player, "hug.sender", "&aYou hugged {0}.", partner.getName());
+        Langer.sendMessage(partner, "hug.receiver", "&d{0} hugged you.", player.getName());
+    }
+
+    private void handleGift(Player player, Marriage marriage) {
+        MarryPlayer oppositePlayer = marriage.getOppositePlayer(player.getUniqueId());
+        Player partner = Bukkit.getPlayer(oppositePlayer.getUniqueId());
+
+        if (partner == null) {
+            Langer.sendMessage(player, "partner.offline", "&cYour partner is offline.");
+            return;
+        }
+
+        ItemStack item = player.getInventory().getItemInMainHand();
+        if (item.getType().isAir()) {
+            Langer.sendMessage(player, "gift.no-item", "&cYou must hold an item in your hand.");
+            return;
+        }
+
+        player.getInventory().setItemInMainHand(null);
+        if (partner.getInventory().firstEmpty() == -1) {
+            partner.getWorld().dropItem(partner.getLocation(), item);
+            Langer.sendMessage(partner, "gift.inventory-full", "&cYour inventory is full, the gift was dropped on the ground.");
+        } else {
+            partner.getInventory().addItem(item);
+        }
+
+        Langer.sendMessage(player, "gift.sender", "&aYou gave a gift to {0}.", partner.getName());
+        Langer.sendMessage(partner, "gift.receiver", "&d{0} gave you a gift.", player.getName());
     }
 
     private void handleDivorceAcceptDeny(Player player, Marriage marriage, String slot) {

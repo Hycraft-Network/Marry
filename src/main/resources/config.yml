@@ -49,6 +49,7 @@ messages:
     not-found: "&cNo tienes un matrimonio."
     no-request: "&cNo tienes ninguna propuesta de matrimonio de {0}."
     self: "&cNo puedes casarte contigo mismo."
+    global-announcement: "&a{0} and {1} are now married!"
   divorce:
     error: "&cNo se ha podido solicitar el divorcio."
     request: "&a{0} ha solicitado el divorcio. Usa &c/marry divorce {0}&a para aceptar o &c/marry deny {0}&a para rechazar."
@@ -62,9 +63,21 @@ messages:
     not-married-partner: "&c{0} no esta casado."
     divorced: "&aTe has divorciado de {0}."
     expired: "&cLa solicitud de divorcio a {0} ha expirado."
+    global-announcement: "&c{0} and {1} have divorced!"
   partner:
     not-offline: "&cTu pareja no esta offline. Podrás divorciarte en {0}."
     offline: "&cTu pareja esta offline."
+  kiss:
+    sender: "&aYou kissed {0}."
+    receiver: "&d{0} kissed you."
+  hug:
+    sender: "&aYou hugged {0}."
+    receiver: "&d{0} hugged you."
+  gift:
+    sender: "&aYou gave a gift to {0}."
+    receiver: "&d{0} gave you a gift."
+    no-item: "&cYou must hold an item in your hand."
+    inventory-full: "&cYour inventory is full, the gift was dropped on the ground."
   help:
     default: '&a/marry <player> &7- Propose marriage to a player.'
     default-married: '&a/marry <home|sethome|delhome|divorce> &7- Manage your marriage.'
