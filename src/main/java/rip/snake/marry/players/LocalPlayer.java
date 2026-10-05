@@ -27,9 +27,16 @@ public class LocalPlayer {
             .build();
     private final Map<String, MarryPlayer> divorceRequests = ExpiringMap.builder()
             .maxSize(100)
-            .asyncExpirationListener(this::onMarryExpiration)
+            .asyncExpirationListener(this::onDivorceExpiration)
             .expiration(30, TimeUnit.SECONDS)
             .build();
+    private final Map<String, MarryPlayer> tpRequests = ExpiringMap.builder()
+            .maxSize(100)
+            .asyncExpirationListener(this::onTpExpiration)
+            .expiration(30, TimeUnit.SECONDS)
+            .build();
+
+    private boolean marryChatEnabled;
 
     public LocalPlayer(MarryPlayer player) {
         this.player = player;
@@ -164,8 +171,8 @@ public class LocalPlayer {
 
         this.divorceRequests.put(requestPlayer.getUsername().toLowerCase(Locale.ROOT), requestPlayer);
         Langer.sendMessage(playerEntity, "divorce.request",
-                "&c{0} has sent a divorce request to you. <click:run_command:'/divorce accept {0}'><red>Click to accept</click> " +
-                        "<click:run_command:'/divorce deny {0}'><green>Click to deny</click>",
+                "&c{0} has sent a divorce request to you. <click:run_command:'/marry accept {0}'><red>Click to accept</click> " +
+                        "<click:run_command:'/marry deny {0}'><green>Click to deny</click>",
                 requestPlayer.getUsername());
         Langer.sendMessage(requestPlayer.getBukkitPlayer(), "divorce.request-sender",
                 "&cYou have sent a divorce request to {0}.", this.player.getUsername());
@@ -240,6 +247,83 @@ public class LocalPlayer {
             Langer.sendMessage(localPlayer, "divorce.denied-sender", "&cYou have denied the divorce request from {0}.", requestPlayer.getName());
             Langer.sendMessage(requestPlayer, "divorce.denied", "&cYour divorce request to {0} has been denied.", this.player.getUsername());
         }
+    }
+
+    /**
+     * Adds a teleport request from the partner.
+     *
+     * @param requestPlayer The player sending the request.
+     */
+    public void addTpRequest(MarryPlayer requestPlayer) {
+        Player playerEntity = Bukkit.getPlayer(this.player.getUniqueId());
+        if (playerEntity == null) return;
+
+        this.tpRequests.put(requestPlayer.getUsername().toLowerCase(Locale.ROOT), requestPlayer);
+        Langer.sendMessage(playerEntity, "tp.request",
+                "&d{0} quiere teletransportarse hacia ti. <click:run_command:'/marry tpaccept'><green>Aceptar</green></click> " +
+                        "<click:run_command:'/marry tpdeny'><red>Rechazar</red></click>",
+                requestPlayer.getUsername());
+        Langer.sendMessage(requestPlayer.getBukkitPlayer(), "tp.request-sender",
+                "&aHas enviado una solicitud de teleport a {0}.", this.player.getUsername());
+    }
+
+    /**
+     * Handles the pending teleport request by accepting or denying it.
+     *
+     * @param accept True to accept the request, false to deny it.
+     */
+    private void handleTpRequest(boolean accept) {
+        Player localPlayer = Bukkit.getPlayer(this.player.getUniqueId());
+        if (localPlayer == null) return;
+
+        MarryPlayer requestPlayer = this.tpRequests.values().stream().findFirst().orElse(null);
+        if (requestPlayer == null) {
+            Langer.sendMessage(localPlayer, "tp.no-request", "&cNo tienes ninguna solicitud de teleport.");
+            return;
+        }
+
+        this.tpRequests.remove(requestPlayer.getUsername().toLowerCase(Locale.ROOT));
+
+        Player requester = Bukkit.getPlayer(requestPlayer.getUniqueId());
+        if (requester == null) {
+            Langer.sendMessage(localPlayer, "tp.requester-offline", "&c{0} ya no esta en linea.", requestPlayer.getUsername());
+            return;
+        }
+
+        if (accept) {
+            requester.teleportAsync(localPlayer.getLocation());
+            Langer.sendMessage(requester, "tp.teleported", "&aFuiste teletransportado hacia {0}.", this.player.getUsername());
+            Langer.sendMessage(localPlayer, "tp.accepted-sender", "&aAceptaste la solicitud de teleport de {0}.", requestPlayer.getUsername());
+        } else {
+            Langer.sendMessage(localPlayer, "tp.denied-sender", "&cRechazaste la solicitud de teleport de {0}.", requestPlayer.getUsername());
+            Langer.sendMessage(requester, "tp.denied", "&c{0} rechazo tu solicitud de teleport.", this.player.getUsername());
+        }
+    }
+
+    /**
+     * Accepts the pending teleport request.
+     */
+    public void acceptTpRequest() {
+        handleTpRequest(true);
+    }
+
+    /**
+     * Denies the pending teleport request.
+     */
+    public void denyTpRequest() {
+        handleTpRequest(false);
+    }
+
+    /**
+     * Handles expiration of a teleport request.
+     *
+     * @param key           The key of the expired entry.
+     * @param requestPlayer The player whose request expired.
+     */
+    private void onTpExpiration(String key, MarryPlayer requestPlayer) {
+        Player player = Bukkit.getPlayer(requestPlayer.getUniqueId());
+        if (player == null) return;
+        Langer.sendMessage(player, "tp.expired", "&cTu solicitud de teleport a {0} ha expirado.", this.player.getUsername());
     }
 
     /**

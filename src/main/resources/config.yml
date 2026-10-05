@@ -5,10 +5,10 @@ divorce:
   # If true, the player can divorce; otherwise only the admin can.
   can-divorce: true
   # If true, the player can divorce only if the partner is online.
-  need-partner-online: true
+  need-partner-online: false
   # This option is used if the partner is offline and the need-partner-online is false.
-  # Time is in seconds
-  offline-time-needed: 30
+  # Time is in seconds (172800 = 2 days)
+  offline-time-needed: 172800
 
 # You can add more genres if you want.
 # Just do not delete 'none'.
@@ -22,6 +22,27 @@ genres:
 inventory:
   title: "&a&lMarriage Inventory"
   size: 54
+
+# /marry list — menu de parejas casadas (GUI)
+couples-menu:
+  title: "&d&lParejas &7— pagina {page}/{pages}"
+  size: 54
+  # longest = mas tiempo casados primero | newest = recien casados primero
+  sort: "longest"
+  couple-item:
+    material: "RED_BED"
+    name: "&d{player1} &f❤ &d{player2}"
+    lore:
+      - "&7Casados desde: &f{date}"
+      - "&7Tiempo juntos: &f{time}"
+  previous-page:
+    material: "ARROW"
+    slot: 45
+    name: "&a« Pagina anterior"
+  next-page:
+    material: "ARROW"
+    slot: 53
+    name: "&aPagina siguiente »"
 
 placeholder:
   not-married: "Not married"
@@ -52,7 +73,7 @@ messages:
     global-announcement: "&a{0} and {1} are now married!"
   divorce:
     error: "&cNo se ha podido solicitar el divorcio."
-    request: "&a{0} ha solicitado el divorcio. Usa &c/marry divorce {0}&a para aceptar o &c/marry deny {0}&a para rechazar."
+    request: "&a{0} ha solicitado el divorcio. Usa &c/marry accept {0}&a para aceptar o &c/marry deny {0}&a para rechazar."
     request-sender: "&aHas solicitado el divorcio a {0}."
     no-request: "&cNo tienes ninguna solicitud de divorcio."
     denied: "&c{0} ha rechazado tu solicitud de divorcio."
@@ -67,6 +88,40 @@ messages:
   partner:
     not-offline: "&cTu pareja no esta offline. Podrás divorciarte en {0}."
     offline: "&cTu pareja esta offline."
+  tp:
+    request: "&d{0} quiere teletransportarse hacia ti. <click:run_command:'/marry tpaccept'><green>Aceptar</green></click> <click:run_command:'/marry tpdeny'><red>Rechazar</red></click>"
+    request-sender: "&aHas enviado una solicitud de teleport a {0}."
+    no-request: "&cNo tienes ninguna solicitud de teleport."
+    requester-offline: "&c{0} ya no esta en linea."
+    teleported: "&aFuiste teletransportado hacia {0}."
+    accepted-sender: "&aAceptaste la solicitud de teleport de {0}."
+    denied: "&c{0} rechazo tu solicitud de teleport."
+    denied-sender: "&cRechazaste la solicitud de teleport de {0}."
+    expired: "&cTu solicitud de teleport a {0} ha expirado."
+  chat:
+    enabled: "&aMarry chat activado. Tus mensajes solo los ve tu pareja."
+    disabled: "&cMarry chat desactivado."
+    format: "&d❤ &f{0}&7: &f{1}"
+    partner-offline: "&cTu pareja no esta en linea."
+    not-married: "&cNo estas casado, marry chat desactivado."
+  info:
+    header: "&d&l--- Matrimonio ---"
+    partner: "&7Pareja: &f{0}"
+    since: "&7Casados desde: &f{0}"
+    time: "&7Tiempo juntos: &f{0}"
+    online: "&7Estado: &aEn linea"
+    offline: "&7Estado: &cDesconectado hace {0}"
+    home-set: "&7Hogar: &aEstablecido"
+    home-not-set: "&7Hogar: &cNo establecido"
+  status:
+    online: "&d❤ &fCasado/a con {0} &7— &aen linea"
+    offline: "&d❤ &fCasado/a con {0} &7— &cdesconectado hace {1}"
+  seen:
+    online: "&a{0} esta en linea ahora."
+    offline: "&7{0} se conecto por ultima vez hace {1}."
+    never: "&cNo hay registro de conexion de {0}."
+  list:
+    empty: "&cNo hay parejas casadas."
   kiss:
     sender: "&aYou kissed {0}."
     receiver: "&d{0} kissed you."
@@ -80,7 +135,7 @@ messages:
     inventory-full: "&cYour inventory is full, the gift was dropped on the ground."
   help:
     default: '&a/marry <player> &7- Propose marriage to a player.'
-    default-married: '&a/marry <home|sethome|delhome|divorce> &7- Manage your marriage.'
+    default-married: '&a/marry <home|sethome|delhome|divorce|tp|chat|info|status|seen|list> &7- Manage your marriage.'
     accept: '&a/marry accept <player> &7- Accept a marriage proposal.'
     deny: '&a/marry deny <player> &7- Deny a marriage proposal.'
   home:

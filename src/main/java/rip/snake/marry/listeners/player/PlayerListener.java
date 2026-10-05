@@ -8,6 +8,7 @@ import rip.snake.marry.Marry;
 import rip.snake.marry.data.MarryPlayer;
 import rip.snake.marry.listeners.BaseListener;
 
+import java.util.Date;
 import java.util.UUID;
 
 import static rip.snake.marry.utils.StringUtils.cf;
@@ -54,6 +55,7 @@ public class PlayerListener extends BaseListener {
         MarryPlayer marryPlayer = plugin.getPlayers().getPlayers().get(uniqueId);
         if (marryPlayer == null) return;
 
+        marryPlayer.setLastOnline(new Date());
         plugin.getPlayers().savePlayerAsync(uniqueId, true);
         plugin.getLocalPlayers().removeLocalPlayer(username);
         plugin.getMarriages().checkUnload(marryPlayer.getMarriageId(), uniqueId);

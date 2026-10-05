@@ -31,9 +31,9 @@ public class MarryPlayer {
     private Date lastOnline;
 
     public int getElapsedTimeSinceOffline() {
-        if (lastOnline == null) return 0;
+        if (lastOnline == null) return Integer.MAX_VALUE;
         if (Bukkit.getPlayer(uniqueId) != null) return 0;
-        return (int) ((System.currentTimeMillis() - lastOnline.getTime()));
+        return (int) Math.min(System.currentTimeMillis() - lastOnline.getTime(), Integer.MAX_VALUE);
     }
 
     public boolean isOnline() {

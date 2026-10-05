@@ -5,6 +5,8 @@ import org.bukkit.plugin.java.JavaPlugin;
 import rip.snake.marry.commands.bukkit.MarryAdminCommand;
 import rip.snake.marry.commands.bukkit.MarryCommand;
 import rip.snake.marry.database.Database;
+import rip.snake.marry.listeners.player.ChatListener;
+import rip.snake.marry.listeners.player.MenuListener;
 import rip.snake.marry.listeners.player.PlayerListener;
 import rip.snake.marry.players.LocalPlayers;
 import rip.snake.marry.players.Marries;
@@ -33,6 +35,8 @@ public final class Marry extends JavaPlugin {
     public void onEnable() {
 
         new PlayerListener(this);
+        new ChatListener(this);
+        new MenuListener(this);
         new MarryCommand();
         new MarryAdminCommand();
 

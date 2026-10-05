@@ -13,11 +13,16 @@ import org.jetbrains.annotations.NotNull;
 import rip.snake.marry.Marry;
 import rip.snake.marry.data.Marriage;
 import rip.snake.marry.data.MarryPlayer;
+import rip.snake.marry.listeners.player.ChatListener;
 import rip.snake.marry.players.LocalPlayer;
 import rip.snake.marry.utils.Langer;
+import rip.snake.marry.utils.MarryListMenu;
 import rip.snake.marry.utils.StringUtils;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
@@ -34,7 +39,7 @@ public class MarryCommand implements CommandExecutor, TabCompleter {
 
     private static @NotNull List<String> getSuggestions(Player senderPlayer, MarryPlayer player) {
         List<String> suggestions = new ArrayList<>(
-                List.of("genre")
+                List.of("genre", "list")
         );
 
         if (player.getMarriageId() != null) {
@@ -46,6 +51,12 @@ public class MarryCommand implements CommandExecutor, TabCompleter {
             suggestions.add("kiss");
             suggestions.add("hug");
             suggestions.add("gift");
+            suggestions.add("tp");
+            suggestions.add("chat");
+            suggestions.add("info");
+            suggestions.add("status");
+            suggestions.add("seen");
+            suggestions.add("list");
         } else {
             suggestions.add("accept");
             suggestions.add("deny");
@@ -87,6 +98,10 @@ public class MarryCommand implements CommandExecutor, TabCompleter {
         String slot = args[0];
 
         if (handleGenre(senderPlayer, player, args)) return true;
+        if (slot.equalsIgnoreCase("list")) {
+            handleList(senderPlayer, args);
+            return true;
+        }
         if (player.getMarriageId() != null) {
             handleMarriedCommands(senderPlayer, args);
         } else {
@@ -175,14 +190,21 @@ public class MarryCommand implements CommandExecutor, TabCompleter {
         String slot = args[0];
 
         switch (slot.toLowerCase(Locale.ROOT)) {
-            case "set-home" -> setHome(player, args, marriage);
-            case "del-home" -> deleteHome(player, args, marriage);
+            case "set-home", "sethome" -> setHome(player, args, marriage);
+            case "del-home", "delhome" -> deleteHome(player, args, marriage);
             case "home" -> teleportHome(player, args, marriage);
             case "divorce" -> handleDivorce(player, marryPlayer, marriage);
             case "chest" -> handleChest(player, marriage);
             case "kiss" -> handleKiss(player, marriage);
             case "hug" -> handleHug(player, marriage);
             case "gift" -> handleGift(player, marriage);
+            case "tp" -> handleTp(player, marryPlayer, marriage);
+            case "tpaccept" -> handleTpAcceptDeny(player, true);
+            case "tpdeny" -> handleTpAcceptDeny(player, false);
+            case "chat" -> handleChat(player, marriage, args);
+            case "info" -> handleInfo(player, marriage);
+            case "status" -> handleStatus(player, marriage);
+            case "seen" -> handleSeen(player, marriage);
             case "accept", "deny" -> handleDivorceAcceptDeny(player, marriage, slot.toLowerCase(Locale.ROOT));
             default -> Langer.sendMessage(player, "invalid-command", "&cInvalid command.");
         }
@@ -239,6 +261,110 @@ public class MarryCommand implements CommandExecutor, TabCompleter {
 
         Langer.sendMessage(player, "gift.sender", "&aYou gave a gift to {0}.", partner.getName());
         Langer.sendMessage(partner, "gift.receiver", "&d{0} gave you a gift.", player.getName());
+    }
+
+    private void handleTp(Player player, MarryPlayer marryPlayer, Marriage marriage) {
+        MarryPlayer oppositePlayer = marriage.getOppositePlayer(player.getUniqueId());
+        Player partner = Bukkit.getPlayer(oppositePlayer.getUniqueId());
+
+        if (partner == null) {
+            Langer.sendMessage(player, "partner.offline", "&cYour partner is offline.");
+            return;
+        }
+
+        LocalPlayer partnerLocal = plugin.getLocalPlayers().getLocalPlayer(oppositePlayer.getUsername());
+        if (partnerLocal == null) return;
+
+        partnerLocal.addTpRequest(marryPlayer);
+    }
+
+    private void handleTpAcceptDeny(Player player, boolean accept) {
+        LocalPlayer localPlayer = plugin.getLocalPlayers().getLocalPlayer(player.getName());
+        if (localPlayer == null) return;
+
+        if (accept) {
+            localPlayer.acceptTpRequest();
+        } else {
+            localPlayer.denyTpRequest();
+        }
+    }
+
+    private void handleChat(Player player, Marriage marriage, String[] args) {
+        LocalPlayer localPlayer = plugin.getLocalPlayers().getLocalPlayer(player.getName());
+        if (localPlayer == null) return;
+
+        if (args.length == 1) {
+            localPlayer.setMarryChatEnabled(!localPlayer.isMarryChatEnabled());
+            Langer.sendMessage(player,
+                    localPlayer.isMarryChatEnabled() ? "chat.enabled" : "chat.disabled",
+                    localPlayer.isMarryChatEnabled() ? "&aMarry chat enabled." : "&cMarry chat disabled.");
+            return;
+        }
+
+        String message = String.join(" ", Arrays.copyOfRange(args, 1, args.length));
+        ChatListener.sendMarriageMessage(player, marriage, message);
+    }
+
+    private void handleInfo(Player player, Marriage marriage) {
+        MarryPlayer oppositePlayer = marriage.getOppositePlayer(player.getUniqueId());
+        SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
+        String startDate = marriage.getStartDate() == null ? "N/A" : dateFormat.format(marriage.getStartDate());
+
+        Langer.sendMessage(player, "info.header", "&d&l--- Matrimonio ---");
+        Langer.sendMessage(player, "info.partner", "&7Pareja: &f{0}", oppositePlayer.getUsername());
+        Langer.sendMessage(player, "info.since", "&7Casados desde: &f{0}", startDate);
+        Langer.sendMessage(player, "info.time", "&7Tiempo juntos: &f{0}", StringUtils.formatTime(marriage.calculateDatingTime()));
+
+        if (oppositePlayer.isOnline()) {
+            Langer.sendMessage(player, "info.online", "&7Estado: &aEn linea");
+        } else {
+            Langer.sendMessage(player, "info.offline", "&7Estado: &cDesconectado hace {0}", getLastSeen(oppositePlayer));
+        }
+
+        if (marriage.getHome("default") != null) {
+            Langer.sendMessage(player, "info.home-set", "&7Hogar: &aEstablecido");
+        } else {
+            Langer.sendMessage(player, "info.home-not-set", "&7Hogar: &cNo establecido");
+        }
+    }
+
+    private void handleStatus(Player player, Marriage marriage) {
+        MarryPlayer oppositePlayer = marriage.getOppositePlayer(player.getUniqueId());
+
+        if (oppositePlayer.isOnline()) {
+            Langer.sendMessage(player, "status.online", "&d❤ &fCasado/a con {0} &7— &aen linea", oppositePlayer.getUsername());
+        } else {
+            Langer.sendMessage(player, "status.offline", "&d❤ &fCasado/a con {0} &7— &cdesconectado hace {1}", oppositePlayer.getUsername(), getLastSeen(oppositePlayer));
+        }
+    }
+
+    private void handleSeen(Player player, Marriage marriage) {
+        MarryPlayer oppositePlayer = marriage.getOppositePlayer(player.getUniqueId());
+
+        if (oppositePlayer.isOnline()) {
+            Langer.sendMessage(player, "seen.online", "&a{0} esta en linea ahora.", oppositePlayer.getUsername());
+        } else if (oppositePlayer.getLastOnline() == null) {
+            Langer.sendMessage(player, "seen.never", "&cNo hay registro de conexion de {0}.", oppositePlayer.getUsername());
+        } else {
+            Langer.sendMessage(player, "seen.offline", "&7{0} se conecto por ultima vez hace {1}.", oppositePlayer.getUsername(), getLastSeen(oppositePlayer));
+        }
+    }
+
+    private String getLastSeen(MarryPlayer marryPlayer) {
+        Date lastOnline = marryPlayer.getLastOnline();
+        if (lastOnline == null) return "N/A";
+        return StringUtils.formatTime(System.currentTimeMillis() - lastOnline.getTime());
+    }
+
+    private void handleList(Player player, String[] args) {
+        int page = 1;
+        if (args.length == 2) {
+            try {
+                page = Integer.parseInt(args[1]);
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        MarryListMenu.open(player, Math.max(page, 1));
     }
 
     private void handleDivorceAcceptDeny(Player player, Marriage marriage, String slot) {
