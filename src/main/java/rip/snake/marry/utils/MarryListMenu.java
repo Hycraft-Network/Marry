@@ -86,11 +86,13 @@ public class MarryListMenu implements InventoryHolder {
      */
     private void build(List<Marriage> content, int size) {
         Marry plugin = Marry.getInstance();
-        String title = plugin.getConfig().getString("couples-menu.title", "&d&lParejas — {page}/{pages}")
+        String title = plugin.getConfig().getString("couples-menu.title", "&8      Parejas casadas")
                 .replace("{page}", String.valueOf(page))
                 .replace("{pages}", String.valueOf(pages));
 
         this.inventory = Bukkit.createInventory(this, size, StringUtils.c(title));
+
+        applyFiller(size);
 
         SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
         int slot = 0;
@@ -103,11 +105,27 @@ public class MarryListMenu implements InventoryHolder {
         }
 
         if (page > 1) {
-            inventory.setItem(previousSlot, buildNavItem("couples-menu.previous-page", "&a« Pagina anterior"));
+            inventory.setItem(previousSlot, buildNavItem("couples-menu.previous-page", "&#FCE83F◀ ¡Página anterior!"));
         }
         if (page < pages) {
-            inventory.setItem(nextSlot, buildNavItem("couples-menu.next-page", "&aPagina siguiente »"));
+            inventory.setItem(nextSlot, buildNavItem("couples-menu.next-page", "&#FCE83F▶ ¡Página siguiente!"));
         }
+    }
+
+    private void applyFiller(int size) {
+        Marry plugin = Marry.getInstance();
+        Material material = Material.matchMaterial(
+                plugin.getConfig().getString("couples-menu.filler.material", ""));
+        if (material == null) return;
+
+        ItemStack item = new ItemStack(material);
+        ItemMeta meta = item.getItemMeta();
+        meta.displayName(StringUtils.c(plugin.getConfig().getString("couples-menu.filler.name", "&r")));
+        int modelData = plugin.getConfig().getInt("couples-menu.filler.model-data", 0);
+        if (modelData > 0) meta.setCustomModelData(modelData);
+        item.setItemMeta(meta);
+
+        for (int i = 0; i < size; i++) inventory.setItem(i, item);
     }
 
     private ItemStack buildCoupleItem(Marriage marriage, SimpleDateFormat dateFormat) {
@@ -134,6 +152,9 @@ public class MarryListMenu implements InventoryHolder {
         }
         meta.lore(lore);
 
+        int modelData = plugin.getConfig().getInt("couples-menu.couple-item.model-data", 0);
+        if (modelData > 0) meta.setCustomModelData(modelData);
+
         item.setItemMeta(meta);
         return item;
     }
@@ -146,6 +167,8 @@ public class MarryListMenu implements InventoryHolder {
         ItemStack item = new ItemStack(material);
         ItemMeta meta = item.getItemMeta();
         meta.displayName(StringUtils.c(plugin.getConfig().getString(path + ".name", defName)));
+        int modelData = plugin.getConfig().getInt(path + ".model-data", 0);
+        if (modelData > 0) meta.setCustomModelData(modelData);
         item.setItemMeta(meta);
         return item;
     }

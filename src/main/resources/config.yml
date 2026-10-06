@@ -24,25 +24,38 @@ inventory:
   size: 54
 
 # /marry list — menu de parejas casadas (GUI)
+# Estilo Earth: titulo '&8' + espacios, fondo de vidrio negro, items PAPER + model-data de Nexo
 couples-menu:
-  title: "&d&lParejas &7— pagina {page}/{pages}"
+  title: "&8      Parejas casadas"
   size: 54
   # longest = mas tiempo casados primero | newest = recien casados primero
   sort: "longest"
+  # Sonido al navegar entre paginas (dejar vacio para desactivar)
+  sound: "hycraft:sounds.click_variant.one"
+  # Relleno de fondo en todos los slots vacios (material vacio = sin relleno)
+  filler:
+    material: "BLACK_STAINED_GLASS_PANE"
+    name: "&r"
   couple-item:
-    material: "RED_BED"
-    name: "&d{player1} &f❤ &d{player2}"
+    material: "PAPER"
+    # custom model data del resource pack (0 = ninguno)
+    model-data: 680
+    name: "&#FF55D0{player1} &f❤ &#FF55D0{player2}"
     lore:
-      - "&7Casados desde: &f{date}"
-      - "&7Tiempo juntos: &f{time}"
+      - "&8Pareja casada"
+      - ""
+      - "&fCasados desde: &#FF55D0{date}"
+      - "&fTiempo juntos: &#FF55D0{time}"
   previous-page:
-    material: "ARROW"
+    material: "PAPER"
+    model-data: 510
     slot: 45
-    name: "&a« Pagina anterior"
+    name: "&#FCE83F◀ ¡Página anterior!"
   next-page:
-    material: "ARROW"
+    material: "PAPER"
+    model-data: 501
     slot: 53
-    name: "&aPagina siguiente »"
+    name: "&#FCE83F▶ ¡Página siguiente!"
 
 placeholder:
   not-married: "Not married"
