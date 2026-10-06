@@ -73,7 +73,7 @@ public class MarryListMenu implements InventoryHolder {
                     int currentPage = Math.min(Math.max(page, 1), pages);
 
                     MarryListMenu menu = new MarryListMenu(currentPage, pages, previousSlot, nextSlot);
-                    menu.build(sorted.subList((currentPage - 1) * perPage, Math.min(currentPage * perPage, sorted.size())), size);
+                    menu.build(sorted.subList((currentPage - 1) * perPage, Math.min(currentPage * perPage, sorted.size())), size, (currentPage - 1) * perPage);
                     player.openInventory(menu.getInventory());
                 }, runnable -> Bukkit.getScheduler().runTask(plugin, runnable));
     }
@@ -83,8 +83,9 @@ public class MarryListMenu implements InventoryHolder {
      *
      * @param content The marriages shown on this page
      * @param size    The inventory size
+     * @param offset  The global index of the first marriage on this page
      */
-    private void build(List<Marriage> content, int size) {
+    private void build(List<Marriage> content, int size, int offset) {
         Marry plugin = Marry.getInstance();
         String title = plugin.getConfig().getString("couples-menu.title", "&8      Parejas casadas")
                 .replace("{page}", String.valueOf(page))
@@ -96,12 +97,14 @@ public class MarryListMenu implements InventoryHolder {
 
         SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
         int slot = 0;
+        int index = 0;
         for (Marriage marriage : content) {
             while (slot == previousSlot || slot == nextSlot) slot++;
             if (slot >= size) break;
 
-            inventory.setItem(slot, buildCoupleItem(marriage, dateFormat));
+            inventory.setItem(slot, buildCoupleItem(marriage, dateFormat, offset + index + 1));
             slot++;
+            index++;
         }
 
         if (page > 1) {
@@ -128,7 +131,7 @@ public class MarryListMenu implements InventoryHolder {
         for (int i = 0; i < size; i++) inventory.setItem(i, item);
     }
 
-    private ItemStack buildCoupleItem(Marriage marriage, SimpleDateFormat dateFormat) {
+    private ItemStack buildCoupleItem(Marriage marriage, SimpleDateFormat dateFormat, int rank) {
         Marry plugin = Marry.getInstance();
         Material material = Material.matchMaterial(
                 plugin.getConfig().getString("couples-menu.couple-item.material", "RED_BED"));
@@ -144,11 +147,11 @@ public class MarryListMenu implements InventoryHolder {
 
         ItemStack item = new ItemStack(material);
         ItemMeta meta = item.getItemMeta();
-        meta.displayName(StringUtils.c(applyPlaceholders(name, playerOne, playerTwo, date, time)));
+        meta.displayName(StringUtils.c(applyPlaceholders(name, playerOne, playerTwo, date, time, rank)));
 
         List<net.kyori.adventure.text.Component> lore = new ArrayList<>();
         for (String line : loreConfig) {
-            lore.add(StringUtils.c(applyPlaceholders(line, playerOne, playerTwo, date, time)));
+            lore.add(StringUtils.c(applyPlaceholders(line, playerOne, playerTwo, date, time, rank)));
         }
         meta.lore(lore);
 
@@ -173,12 +176,13 @@ public class MarryListMenu implements InventoryHolder {
         return item;
     }
 
-    private String applyPlaceholders(String text, String playerOne, String playerTwo, String date, String time) {
+    private String applyPlaceholders(String text, String playerOne, String playerTwo, String date, String time, int rank) {
         return text
                 .replace("{player1}", playerOne)
                 .replace("{player2}", playerTwo)
                 .replace("{date}", date)
-                .replace("{time}", time);
+                .replace("{time}", time)
+                .replace("{rank}", String.valueOf(rank));
     }
 
 }

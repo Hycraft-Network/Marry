@@ -44,6 +44,7 @@ couples-menu:
     lore:
       - "&8Pareja casada"
       - ""
+      - "&fPuesto: &#FBF727#{rank}"
       - "&fCasados desde: &#FF55D0{date}"
       - "&fTiempo juntos: &#FF55D0{time}"
   previous-page:
