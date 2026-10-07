@@ -1,0 +1,83 @@
+name: Build and Upload to Rocket API
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rocket-upload
+  cancel-in-progress: false
+
+jobs:
+  build-and-upload:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build with Gradle
+        run: |
+          chmod +x gradlew
+          ./gradlew build -x test
+
+      - name: Health check Rocket API
+        run: |
+          echo "Checking Rocket API health..."
+          HTTP_STATUS=$(curl -sS -o /tmp/health_response.txt -w "%{http_code}" \
+            "https://rocket.hycraft.us/v1/health")
+          echo "Health check status: ${HTTP_STATUS}"
+          cat /tmp/health_response.txt
+          if [ "${HTTP_STATUS}" -ne 200 ]; then
+            echo "Rocket API health check failed!"
+            exit 1
+          fi
+
+      - name: Upload built artifact to Rocket API
+        run: |
+          NAMESPACE="plugins"
+          API_BASE="https://rocket.hycraft.us/v1/vortex"
+          FILENAME="Marry.jar"
+
+          # Find the main JAR (excluding sources/javadoc)
+          FILE_PATH=$(find build/libs/ -type f -name "*.jar" ! -name "*-sources.jar" ! -name "*-javadoc.jar" | head -1)
+
+          if [ -z "$FILE_PATH" ]; then
+            echo "No JAR file found in build/libs/"
+            exit 1
+          fi
+
+          echo "Found: ${FILE_PATH} ($(stat -c %s "${FILE_PATH}") bytes)"
+          sha256sum "${FILE_PATH}"
+          echo "Uploading as: ${FILENAME}"
+
+          API_URL="${API_BASE}/${NAMESPACE}/${FILENAME}"
+
+          HTTP_STATUS=$(curl -sS -o /tmp/rocket_response.txt -w "%{http_code}" \
+            --upload-file "${FILE_PATH}" \
+            -H "Authorization: Bearer ${{ secrets.ROCKET_API_KEY }}" \
+            -H "Content-Type: application/octet-stream" \
+            "${API_URL}")
+
+          echo "HTTP status: ${HTTP_STATUS}"
+          cat /tmp/rocket_response.txt
+
+          if [ "${HTTP_STATUS}" -lt 200 ] || [ "${HTTP_STATUS}" -ge 300 ]; then
+            echo "Upload failed with status ${HTTP_STATUS}"
+            exit 1
+          fi
+
+          echo "Successfully uploaded ${FILENAME}"
