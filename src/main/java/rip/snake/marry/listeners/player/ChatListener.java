@@ -19,14 +19,28 @@ public class ChatListener extends BaseListener {
         super(plugin);
     }
 
-    @EventHandler(priority = EventPriority.HIGH)
+    /**
+     * First line of defence: cancel and drop every recipient before other plugins
+     * (formatters, relays) get to see a private message.
+     */
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onChatEarly(AsyncChatEvent event) {
+        if (!isMarryChat(event.getPlayer())) return;
+        hide(event);
+    }
+
+    /**
+     * Last word: re-cancel in case another plugin un-cancelled the event or restored
+     * the viewers, then deliver the message to the couple only.
+     */
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onChat(AsyncChatEvent event) {
         Player player = event.getPlayer();
         LocalPlayer localPlayer = plugin.getLocalPlayers().getLocalPlayer(player.getName());
         if (localPlayer == null || !localPlayer.isMarryChatEnabled()) return;
 
         // Always cancel — a private message must never leak to public chat.
-        event.setCancelled(true);
+        hide(event);
 
         MarryPlayer marryPlayer = plugin.getPlayers().getPlayer(player.getUniqueId());
         Marriage marriage = marryPlayer == null || marryPlayer.getMarriageId() == null
@@ -41,6 +55,16 @@ public class ChatListener extends BaseListener {
 
         String message = PlainTextComponentSerializer.plainText().serialize(event.originalMessage());
         sendMarriageMessage(player, marriage, message);
+    }
+
+    private boolean isMarryChat(Player player) {
+        LocalPlayer localPlayer = plugin.getLocalPlayers().getLocalPlayer(player.getName());
+        return localPlayer != null && localPlayer.isMarryChatEnabled();
+    }
+
+    private static void hide(AsyncChatEvent event) {
+        event.setCancelled(true);
+        event.viewers().clear();
     }
 
     /**
