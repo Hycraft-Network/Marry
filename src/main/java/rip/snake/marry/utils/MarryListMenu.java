@@ -2,6 +2,7 @@ package rip.snake.marry.utils;
 
 import lombok.Getter;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
@@ -250,12 +251,12 @@ public class MarryListMenu implements InventoryHolder {
 
         ItemStack item = new ItemStack(material);
         ItemMeta meta = item.getItemMeta();
-        meta.displayName(StringUtils.c(placeholders.apply(config.getString(path + ".name", defName))));
+        meta.displayName(noItalic(placeholders.apply(config.getString(path + ".name", defName))));
 
         List<String> loreConfig = config.getStringList(path + ".lore");
         if (!loreConfig.isEmpty()) {
             List<Component> lore = new ArrayList<>();
-            for (String line : loreConfig) lore.add(StringUtils.c(placeholders.apply(line)));
+            for (String line : loreConfig) lore.add(noItalic(placeholders.apply(line)));
             meta.lore(lore);
         }
 
@@ -264,6 +265,14 @@ public class MarryListMenu implements InventoryHolder {
 
         item.setItemMeta(meta);
         return item;
+    }
+
+    /**
+     * Item names and lore are italic by default in the client; turn that off unless the
+     * config text asks for italic explicitly (&o / <i>).
+     */
+    private static Component noItalic(String text) {
+        return StringUtils.c(text).decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE);
     }
 
     private String applyPlaceholders(String text, String playerOne, String playerTwo, String date, String time, int rank) {
